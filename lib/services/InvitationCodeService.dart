@@ -4,41 +4,50 @@ import 'package:insync/model/user.dart';
 class InvitationCodeService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  Future<String> generateCode(
-    String expiryDate, // will make it timestamp
-    String depName,    // from the name i'll get the id
-    String role,       // assignee role (employee or head)
-    String ownerId,    // the admin id
-  ) async {
+  Future<String> generateCode(String expiryDate, // will make it timestamp
+      String depName, // from the name i'll get the id
+      String role, // assignee role (employee or head)
+      String ownerId, // the admin id
+      ) async {
+    print("Hello");
+
     // getting admin first for the orgId
     final adminResult = await _db
-        .collectionGroup('users')
-        .where('id', isEqualTo: ownerId)
+        .collection('users')
+        .doc(ownerId)
         .get();
 
-    if (adminResult.docs.isEmpty) {
+    print("Hello 2");
+
+    if (!adminResult.exists) {
       throw Exception("Admin user not found");
     }
 
-    final adminDoc = adminResult.docs.first;
-    final admin = UserModel.fromMap(adminDoc.data(), adminDoc.id);
+    final adminDoc = adminResult;
+    final admin = UserModel.fromMap(adminDoc.data()!, adminDoc.id);
+
+    print("Hello 3");
 
     // get the department by the name to get the id
     final depResult = await _db
-        .collectionGroup('departments')
-        .where('depName', isEqualTo: depName)
+        .collection('organizations')
+        .doc(admin.orgId)
+        .collection('departments')
+        .where('name', isEqualTo: depName)
         .get();
+
+    print("Hello 4");
 
     if (depResult.docs.isEmpty) {
       throw Exception("Department not found");
     }
 
-    final depDoc = depResult.docs.first;
-    final depId = depDoc.id; 
+    final depDoc = depResult.docs;
+    final depId = depDoc.first.id;
 
     // reference the organization subcollection
     final subcollectionRef = _db
-        .collection('oragnaization')
+        .collection('organizations')
         .doc(admin.orgId)
         .collection('inviteCodes');
 

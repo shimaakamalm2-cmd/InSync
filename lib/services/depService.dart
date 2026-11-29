@@ -19,6 +19,7 @@ class DepService {
     if (!userDoc.exists) {
       return;
     }
+
     String orgId = userDoc.get('orgId');
 
     if (orgId.isEmpty) {
@@ -26,8 +27,7 @@ class DepService {
     }
     // reference the organization subcollection
 
-    final subcollectionRef = _db
-        .collection('organizations') // Your parent collection
+    _db.collection('organizations') // Your parent collection
         .doc(orgId) // The parent organization's document ID
         .collection('departments') // The sub-collection name
         .add({'name': name});

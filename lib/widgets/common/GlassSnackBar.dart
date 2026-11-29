@@ -12,7 +12,7 @@ class GlassSnackBar extends SnackBar {
   GlassSnackBar({super.key, required this.text, super.animation, this.color}) :
         super(
         clipBehavior: .none,
-        padding: .symmetric(horizontal: 25, vertical: 22),
+        padding: .symmetric(horizontal: 25, vertical: 0),
         elevation: NativeLiquidGlassUtils.supportsLiquidGlass ? 0 : null,
         backgroundColor: NativeLiquidGlassUtils.supportsLiquidGlass ? Colors.transparent : color,
         behavior: !NativeLiquidGlassUtils.supportsLiquidGlass ? .floating : null,

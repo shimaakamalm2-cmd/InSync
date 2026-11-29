@@ -103,10 +103,18 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
       sortedTickets,
     );
     return Scaffold(
-      appBar: InSyncAppBar(title: 'My Tickets', showBackButton: true),
+      extendBodyBehindAppBar: true,
+      extendBody: true,
+      appBar: InSyncAppBar(title: 'My Tickets'),
       body: ListView(
-        padding: .only(top: 10),
+        /** Replaced with a SizedBox as adding a padding
+         * to the list view causes it to completely
+         * ignore the app bar
+         * when [extendBodyBehindAppBar] is set to true
+        **/
+        // padding: .only(top: 10),
         children: [
+          SizedBox(height: 10),
           CalendarCarousel(
             selectedIndex: _selectedCalIndex,
             onSelect: (index, date) {

@@ -39,6 +39,7 @@ class _CalendarCarouselState extends State<CalendarCarousel> {
       // color: Colors.green,
       constraints: .new(minHeight: 90, maxHeight: _carouselHeight),
       child: CustomScrollView(
+        clipBehavior: .none,
         // physics: CarouselScrollPhysics(),
         anchor: 0.025,
         scrollDirection: .horizontal,

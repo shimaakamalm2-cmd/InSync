@@ -2,17 +2,21 @@ import 'package:cupertino_native_better/components/date_picker.dart';
 import 'package:cupertino_native_better/components/pop_up_button.dart';
 import 'package:cupertino_native_better/cupertino_native.dart'
     hide LiquidGlassContainer;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:insync/model/department.dart';
 import 'package:insync/screens/invite/invite_history.dart';
+import 'package:insync/services/InvitationCodeService.dart';
 import 'package:insync/widgets/InSync_list.dart';
 import 'package:insync/widgets/button.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/modal.dart';
+import 'package:m3e_core/m3e_core.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
-import 'package:uuid/v6.dart';
+
+import '../../colors.dart';
 
 /// Invite page is meant to modally presented
 
@@ -41,8 +45,11 @@ class _InvitePageState extends State<InvitePage>
   String? generatedCode;
   DateTime expiryDate = .now().add(Duration(days: 7));
   bool teamLead = false;
+  bool isLoading = false;
 
   late final animation = AnimationController(vsync: this, duration: Duration(seconds: 20));
+
+  late final invitationService = InvitationCodeService();
 
   @override
   void dispose() {
@@ -234,14 +241,33 @@ class _InvitePageState extends State<InvitePage>
                 ],
               ),
             ),
-            ActionButton(
-              label: "Create Invite",
-              onPressed: () {
-                setState(() {
-                  generatedCode = UuidV6().generate();
-                });
-              },
-            ),
+            Stack(
+              alignment: .center,
+              children: [
+                ActionButton(
+                  label: !isLoading ? "Create Invite" : "",
+                  onPressed: selectedDepartment != null && !isLoading ? () {
+                    setState(() {
+                      isLoading = true;
+                    });
+                    invitationService.generateCode(expiryDate.toString(), selectedDepartment?.name ?? "", teamLead ? "head" : "employee", FirebaseAuth.instance.currentUser?.uid ?? "").then((onValue) {
+                    // invitationService.generateCode(expiryDate.toString(), "Information Technology", teamLead ? "head" : "employee", "ZCbVINW6SoRnORYzvtHINbGBXBI2").then((onValue) {
+                      setState(() {
+                        generatedCode = onValue;
+                        isLoading = false;
+                      });
+                    }).catchError((onError) {
+                      setState(() {
+                        isLoading = false;
+                        ScaffoldMessenger.of(context).showSnackBar(GlassSnackBar(text: onError.toString(), color: InSyncColors.red,));
+                        if (kDebugMode) print(onError);
+                      });
+                    });
+                  } : null,
+                ),
+                NativeLiquidGlassUtils.supportsLiquidGlass ? LiquidGlassActivityIndicator(animating: isLoading,) : isLoading ? M3ELoadingIndicator() : Container()
+              ],
+            )
           ],
         ),
       ),

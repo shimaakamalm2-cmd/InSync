@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
+import 'package:insync/screens/project/project_itemBuilder.dart';
 import 'package:insync/widgets/InSync_list.dart';
 import 'package:insync/widgets/common/app_bar.dart';
-import 'package:insync/widgets/project/project-itemBuilder.dart';
 
 
 class MyProjectsScreen extends StatefulWidget {
@@ -18,9 +18,9 @@ class _MyProjectsScreenState extends State<MyProjectsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: InSyncAppBar(title: 'My Projects', showBackButton: true),
       body: ListView(
-        padding: const EdgeInsets.only(top: 10, bottom: 100),
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15),

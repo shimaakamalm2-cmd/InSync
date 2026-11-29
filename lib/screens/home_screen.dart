@@ -16,7 +16,6 @@ class HomeScreen extends StatelessWidget {
       extendBody: true,
       appBar: InSyncAppBar(
         title: 'Home',
-        showBackButton: false,
       ),
 
       body:
@@ -31,7 +30,7 @@ class HomeScreen extends StatelessWidget {
               dayOfWeek: 7,
             ),
           ),
-          SizedBox(height: 20),
+          SizedBox(height: 30),
           Container(
             padding: .symmetric(horizontal: 15.0),
             child: InSyncList(
