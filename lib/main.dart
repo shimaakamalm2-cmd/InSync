@@ -89,6 +89,7 @@ class MyApp extends StatelessWidget {
         ),
       ),
 
+      checkerboardOffscreenLayers: true,
 
       darkTheme: ThemeData(
         fontFamily: 'Inter',

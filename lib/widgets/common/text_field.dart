@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
-import '../colors.dart';
+import '../../colors.dart';
 
 /// Translucent pill used by both the "Text Field" and secondary
 /// "Wide Prominiant Button" components.

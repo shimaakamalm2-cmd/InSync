@@ -67,4 +67,8 @@ class InvitationCodeService {
 
     return docRef.id;
   }
+
+  // Future<Object> getHistory() {
+  //
+  // }
 }

@@ -3,7 +3,7 @@ import 'package:insync/screens/auth-screens/create_org_screen.dart';
 import 'package:insync/screens/auth-screens/login_screen.dart';
 import 'package:insync/widgets/auth_widgets/auth_components.dart';
 
-import '../../widgets/button.dart';
+import '../../widgets/common/button.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});

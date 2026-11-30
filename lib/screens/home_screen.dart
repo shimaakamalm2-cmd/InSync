@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:insync/screens/my_ticket_screen.dart';
 
 import '../widgets/Contribution_card.dart';
-import '../widgets/InSync_list.dart';
+import '../widgets/common/InSync_list.dart';
 import '../widgets/common/app_bar.dart';
 import '../widgets/tickets/ticket_Builder.dart';
 

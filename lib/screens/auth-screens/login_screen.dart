@@ -8,8 +8,8 @@ import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:m3e_core/m3e_core.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
-import '../../widgets/button.dart';
-import '../../widgets/text_field.dart';
+import '../../widgets/common/button.dart';
+import '../../widgets/common/text_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

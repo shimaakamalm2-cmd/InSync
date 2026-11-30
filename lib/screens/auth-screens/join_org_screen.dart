@@ -6,8 +6,8 @@ import 'package:insync/screens/auth-screens/sign_up_screen.dart';
 import 'package:insync/widgets/auth_widgets/auth_components.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 
-import '../../widgets/button.dart';
-import '../../widgets/text_field.dart';
+import '../../widgets/common/button.dart';
+import '../../widgets/common/text_field.dart';
 
 /// Figma: Pages / Auth – "Join your org." (474:4805)
 class JoinOrgScreen extends StatefulWidget {

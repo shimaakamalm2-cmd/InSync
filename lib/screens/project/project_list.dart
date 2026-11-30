@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/screens/project/project_itemBuilder.dart';
 import 'package:insync/services/ProjectService.dart';
-import 'package:insync/widgets/InSync_list.dart';
+import 'package:insync/widgets/common/InSync_list.dart';
 import 'package:insync/widgets/common/app_bar.dart';
 import 'package:m3e_core/m3e_core.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';

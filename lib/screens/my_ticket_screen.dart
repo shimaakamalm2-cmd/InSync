@@ -4,7 +4,7 @@ import "package:flutter/material.dart";
 import "package:insync/model/project.dart";
 import "package:insync/model/ticket.dart";
 import "package:insync/model/user.dart";
-import "package:insync/widgets/InSync_list.dart";
+import "package:insync/widgets/common/InSync_list.dart";
 import "package:insync/widgets/tickets/sorting_tickets.dart";
 import "package:insync/widgets/tickets/buildSection.dart";
 import "package:insync/widgets/calendar_carousel.dart";

@@ -4,12 +4,12 @@ import 'package:insync/services/OrgServices.dart';
 import 'package:insync/services/auth_service.dart';
 import 'package:insync/widgets/auth_widgets/auth_components.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
-import 'package:insync/widgets/text_field.dart';
+import 'package:insync/widgets/common/text_field.dart';
 import 'package:m3e_core/m3e_core.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
 import '../../colors.dart';
-import '../../widgets/button.dart';
+import '../../widgets/common/button.dart';
 
 class SignUpScreen extends StatefulWidget {
   // takes the name value coming from create org

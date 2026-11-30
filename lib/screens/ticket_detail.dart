@@ -3,7 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/colors.dart';
 import 'package:insync/widget_lib/notched_circle.dart';
-import 'package:insync/widgets/InSync_list.dart';
+import 'package:insync/widgets/common/InSync_list.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/widgets/profile_stack.dart';
 import 'package:intl/intl.dart';
