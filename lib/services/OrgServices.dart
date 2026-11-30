@@ -54,6 +54,13 @@ class OrgService {
     batch.set(userRef, user.toMap());
     await batch.commit();
   }
+  Future<Org?> getOrgById(String orgId)async{
+    final docSnapshot = await _db.collection("organizations").doc(orgId).get();
+
+    if (!docSnapshot.exists) return null;
+
+    return Org.fromMap(docSnapshot.data()!, docSnapshot.id);
+  }
 
 
 }

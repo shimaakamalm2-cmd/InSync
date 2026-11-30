@@ -12,12 +12,12 @@ class Project {
 
   factory Project.fromMap(Map<String, dynamic> map, String id) {
     return Project(
-      map['projId'],
-      map['name'],
-      map['description'],
-      map['projectSummary'],
-      (map['creationDate'] as Timestamp).toDate(),//saved as Firestore Timestamp
-      map['progression'],
+      id, // we shouldnt map it since its already a doc id by firestore
+      map['name'] as String? ?? '',
+      map['description'] as String? ?? '',
+      map['projectSummary'] as String? ?? '',
+      (map['creationDate'] as Timestamp?)?.toDate() ?? DateTime.now(),//saved as Firestore Timestamp
+      (map['progression'] as num?)?.toInt() ?? 0,
     );
   }
 

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/user.dart';
 
@@ -17,7 +18,7 @@ class ProjectService {
     String orgId,
     String name,
     String description,
-    String depId,     // the department that owns the project
+    String depId, // the department that owns the project
     String createdBy, // uid of the admin / dep head
   ) async {
     final projRef = _projectsRef(orgId).doc(); // auto ID of project
@@ -26,9 +27,9 @@ class ProjectService {
       projRef.id,
       name,
       description,
-      '',             // summary is empty until the first meeting
+      '', // summary is empty until the first meeting
       DateTime.now(),
-      0,              // progression starts at 0
+      0, // progression starts at 0
     );
 
     //extra fields that are not in the model yet are added next to toMap()
@@ -78,10 +79,9 @@ class ProjectService {
     String name,
     String description,
   ) async {
-    await _projectsRef(orgId).doc(projId).update({
-      'name': name,
-      'description': description,
-    });
+    await _projectsRef(orgId)
+        .doc(projId)
+        .update({'name': name, 'description': description});
   }
 
   //---------------
@@ -114,14 +114,13 @@ class ProjectService {
 
     int progression = 0;
     if (tickets.docs.isNotEmpty) {
-      final doneCount =
-          tickets.docs.where((doc) => doc.data()['status'] == 'done').length;
+      final doneCount = tickets.docs
+          .where((doc) => doc.data()['status'] == 'done')
+          .length;
       progression = ((doneCount / tickets.docs.length) * 100).round();
     }
 
-    await projRef.update({
-      'progression': progression,
-    });
+    await projRef.update({'progression': progression});
   }
 
   //---------------
@@ -131,8 +130,24 @@ class ProjectService {
     String projId,
     String summary,
   ) async {
-    await _projectsRef(orgId).doc(projId).update({
-      'projectSummary': summary,
-    });
+    await _projectsRef(orgId).doc(projId).update({'projectSummary': summary});
   }
+
+  Future<Project?> getProjectById(String id) async {
+    final docSnapshot = await _db.collection("projects").doc(id).get();
+
+    if (!docSnapshot.exists) return null;
+
+    return Project.fromMap(docSnapshot.data()!, docSnapshot.id);
+  }
+
+  Future<List<Project>> getAllProjects(String orgId) async {
+  final snapshot = await _projectsRef(orgId).get();
+
+  debugPrint('orgId=$orgId, docs found: ${snapshot.docs.length}');
+
+  return snapshot.docs
+      .map((doc) => Project.fromMap(doc.data(), doc.id))
+      .toList();
+}
 }

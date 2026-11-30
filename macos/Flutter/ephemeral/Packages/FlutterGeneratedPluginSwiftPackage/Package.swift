@@ -16,7 +16,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "cloud_firestore", path: "../.packages/cloud_firestore-7.2.0"),
-        .package(name: "cupertino_native_better", path: "../.packages/cupertino_native_better-2.7.2"),
+        .package(name: "cupertino_native_better", path: "../.packages/cupertino_native_better-2.13.0"),
         .package(name: "device_info_plus", path: "../.packages/device_info_plus-13.3.0"),
         .package(name: "firebase_auth", path: "../.packages/firebase_auth-7.1.0"),
         .package(name: "firebase_core", path: "../.packages/firebase_core-5.2.0"),
