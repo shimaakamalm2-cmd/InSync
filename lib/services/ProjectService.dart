@@ -32,6 +32,8 @@ class ProjectService {
       0, // progression starts at 0
     );
 
+
+
     //extra fields that are not in the model yet are added next to toMap()
     //projId is saved too because Project.fromMap reads it from the map
     await projRef.set({
@@ -133,8 +135,8 @@ class ProjectService {
     await _projectsRef(orgId).doc(projId).update({'projectSummary': summary});
   }
 
-  Future<Project?> getProjectById(String id) async {
-    final docSnapshot = await _db.collection("projects").doc(id).get();
+  Future<Project?> getProjectById(String orgId,String projId) async {
+    final docSnapshot = await _projectsRef(orgId).doc(projId).get();
 
     if (!docSnapshot.exists) return null;
 
