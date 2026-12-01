@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:inspire_blur/inspire_blur.dart';
-import 'package:insync/widgets/common/InSync_list.dart';
+import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/button.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:flutter/material.dart';

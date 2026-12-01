@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:insync/model/department.dart';
 import 'package:insync/screens/invite/invite_history.dart';
 import 'package:insync/services/InvitationCodeService.dart';
-import 'package:insync/widgets/common/InSync_list.dart';
+import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/button.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/modal.dart';

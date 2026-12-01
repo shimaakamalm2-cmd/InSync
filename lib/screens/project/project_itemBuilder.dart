@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
-import 'package:insync/widgets/common/InSync_list.dart';
+import 'package:insync/widgets/common/insync_list.dart';
 
 class ProjectListItemBuilder {
   static List<InSyncListItem> build(

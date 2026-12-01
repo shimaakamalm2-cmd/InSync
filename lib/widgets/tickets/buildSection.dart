@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:insync/widgets/common/InSync_list.dart";
+import "package:insync/widgets/common/insync_list.dart";
 
 // this class is specifically for the priority section lists and late for the projects 
 class BuildSection extends StatelessWidget {
