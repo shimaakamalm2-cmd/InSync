@@ -21,13 +21,13 @@ import '../../colors.dart';
 
 /// Invite page is meant to modally presented
 
-final List<Department> _sampleDepartments = [
-  Department(id: 'dep1', name: 'Software Engineering', headId: 'user1'),
-  Department(id: 'dep2', name: 'Human Resources', headId: 'user2'),
-  Department(id: 'dep3', name: 'Quality Assurance', headId: null),
-  Department(id: 'dep4', name: 'Information Technology', headId: 'user3'),
-  Department(id: 'dep5', name: 'Finance', headId: null),
-];
+// final List<Department> _sampleDepartments = [
+//   Department(id: 'dep1', name: 'Software Engineering', headId: 'user1'),
+//   Department(id: 'dep2', name: 'Human Resources', headId: 'user2'),
+//   Department(id: 'dep3', name: 'Quality Assurance', headId: null),
+//   Department(id: 'dep4', name: 'Information Technology', headId: 'user3'),
+//   Department(id: 'dep5', name: 'Finance', headId: null),
+// ];
 
 class InvitePage extends StatefulWidget {
   final isModal = false;
@@ -277,8 +277,7 @@ class _InvitePageState extends State<InvitePage>
                     setState(() {
                       isLoading = true;
                     });
-                    invitationService.generateCode(expiryDate.toString(), selectedDepartment?.name ?? "", teamLead ? "head" : "employee", FirebaseAuth.instance.currentUser?.uid ?? "").then((onValue) {
-                    // invitationService.generateCode(expiryDate.toString(), "Information Technology", teamLead ? "head" : "employee", "ZCbVINW6SoRnORYzvtHINbGBXBI2").then((onValue) {
+                    invitationService.generateCode(expiryDate.toString(), selectedDepartment?.name ?? "", teamLead ? .head : .employee).then((onValue) {
                       setState(() {
                         generatedCode = onValue;
                         isLoading = false;
@@ -292,7 +291,7 @@ class _InvitePageState extends State<InvitePage>
                     });
                   } : null,
                 ),
-                NativeLiquidGlassUtils.supportsLiquidGlass ? LiquidGlassActivityIndicator(animating: isLoading,) : isLoading ? M3ELoadingIndicator() : Container()
+                NativeLiquidGlassUtils.supportsLiquidGlass && isLoading ? LiquidGlassActivityIndicator(animating: isLoading,) : isLoading ? M3ELoadingIndicator() : Container(),
               ],
             )
           ],

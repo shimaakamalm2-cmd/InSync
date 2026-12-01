@@ -1,23 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:insync/model/invite.dart';
 import 'package:insync/model/user.dart';
 
 class InvitationCodeService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final _userId = FirebaseAuth.instance.currentUser?.uid;
 
   Future<String> generateCode(String expiryDate, // will make it timestamp
       String depName, // from the name i'll get the id
-      String role, // assignee role (employee or head)
-      String ownerId, // the admin id
+      InviteRole role, // assignee role (employee or head)
       ) async {
-    print("Hello");
 
     // getting admin first for the orgId
     final adminResult = await _db
         .collection('users')
-        .doc(ownerId)
+        .doc(_userId)
         .get();
-
-    print("Hello 2");
 
     if (!adminResult.exists) {
       throw Exception("Admin user not found");
@@ -26,7 +25,6 @@ class InvitationCodeService {
     final adminDoc = adminResult;
     final admin = UserModel.fromMap(adminDoc.data()!, adminDoc.id);
 
-    print("Hello 3");
 
     // get the department by the name to get the id
     final depResult = await _db
@@ -36,7 +34,6 @@ class InvitationCodeService {
         .where('name', isEqualTo: depName)
         .get();
 
-    print("Hello 4");
 
     if (depResult.docs.isEmpty) {
       throw Exception("Department not found");
@@ -61,14 +58,64 @@ class InvitationCodeService {
       'createdAt': FieldValue.serverTimestamp(),
       'createdBy': admin.id,
       'depId': depId,
-      'role': role,
+      'role': role.toString(),
       'isUsed': false,
     });
 
     return docRef.id;
   }
 
-  // Future<Object> getHistory() {
-  //
-  // }
+  Future<List<Invite>> getInvites() async {
+
+    final adminResult = await _db
+        .collection('users')
+        .doc(_userId)
+        .get();
+
+    if (!adminResult.exists) {
+      throw Exception("Admin user not found");
+    }
+
+    final adminDoc = adminResult;
+    final admin = UserModel.fromMap(adminDoc.data()!, adminDoc.id);
+
+    // get the department by the name to get the id
+    final depResult = await _db
+        .collection('organizations')
+        .doc(admin.orgId)
+        .collection('inviteCodes')
+        .get();
+
+    List<Invite> invites = [];
+
+     for (var action in depResult.docs) {
+       invites.add(Invite.fromMap(action.data(), action.id));
+     }
+
+     return invites;
+  }
+
+  Future<void> deleteInvites(List<Invite> invites) async {
+
+    final adminResult = await _db
+        .collection('users')
+        .doc(_userId)
+        .get();
+
+    if (!adminResult.exists) {
+      throw Exception("Admin user not found");
+    }
+
+    final adminDoc = adminResult;
+    final admin = UserModel.fromMap(adminDoc.data()!, adminDoc.id);
+
+   for (Invite invite in invites) {
+     await _db
+         .collection('organizations')
+         .doc(admin.orgId)
+         .collection('inviteCodes')
+         .doc(invite.id)
+         .delete();
+   }
+  }
 }

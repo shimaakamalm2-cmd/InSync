@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 Future showAdaptiveModalSheet(BuildContext context, Widget Function(BuildContext context) builder) async {
   return showModalBottomSheet(
       isScrollControlled: true,
+      // showDragHandle: true,
       enableDrag: true,
       useSafeArea: true,
       clipBehavior: .none,
