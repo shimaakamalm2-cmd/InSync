@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/components/date_picker.dart';
 import 'package:cupertino_native_better/components/pop_up_button.dart';
 import 'package:cupertino_native_better/cupertino_native.dart'
@@ -9,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:insync/model/department.dart';
 import 'package:insync/screens/invite/invite_history.dart';
 import 'package:insync/services/InvitationCodeService.dart';
+import 'package:insync/services/depService.dart';
 import 'package:insync/widgets/common/InSync_list.dart';
 import 'package:insync/widgets/common/button.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
@@ -39,6 +41,8 @@ class InvitePage extends StatefulWidget {
 
 class _InvitePageState extends State<InvitePage>
     with SingleTickerProviderStateMixin {
+  final DepService _depService = DepService();
+  List<Department> departments =[];
 
   Department? selectedDepartment;
 
@@ -51,10 +55,33 @@ class _InvitePageState extends State<InvitePage>
 
   late final invitationService = InvitationCodeService();
 
+
   @override
   void dispose() {
     animation.dispose();
     super.dispose();
+  }
+  @override
+  void initState() {
+    super.initState();
+    _loadDeps();
+  }
+
+  Future <void> _loadDeps() async{
+    try {
+      final result = await _depService.getAllDeps();
+
+      if (!mounted) return;
+
+      setState(() {
+        departments = result;
+      });
+    } catch (e, st) {
+      debugPrint('Load projects failed: $e\n$st');
+      if (!mounted) return;
+      if (!mounted) return;
+
+    }
   }
 
   @override
@@ -212,7 +239,7 @@ class _InvitePageState extends State<InvitePage>
                           label: 'Select department',
                           enabled: false
                         ),
-                        for (final department in _sampleDepartments)
+                        for (final department in departments)
                           CNPopUpButtonItem(
                             value: department,
                             label: department.name,

@@ -27,7 +27,7 @@ class DepService {
     }
     // reference the organization subcollection
 
-    _db.collection('organizations') // Your parent collection
+    await _db.collection('organizations') // Your parent collection
         .doc(orgId) // The parent organization's document ID
         .collection('departments') // The sub-collection name
         .add({'name': name});
