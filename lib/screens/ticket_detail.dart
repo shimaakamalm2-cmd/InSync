@@ -1,8 +1,7 @@
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/colors.dart';
-import 'package:insync/widget_lib/notched_circle.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/widgets/profile_stack.dart';

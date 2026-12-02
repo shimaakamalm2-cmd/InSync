@@ -1,9 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/cupertino_native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:insync/screens/my_ticket_screen.dart';
+import 'package:insync/screens/settings_page.dart';
 import 'package:insync/screens/ticket_detail.dart';
 import 'package:insync/widgets/common/modal.dart';
+import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,21 +83,36 @@ class InSyncAppBarState extends State<InSyncAppBar> {
             });
           },
         )
-            : IconButton(
-                onPressed: () {
-                  showAdaptiveModalSheet(context, (_) {
-                    return Container(
-                      decoration:
-                      BoxDecoration(
-                          borderRadius: .all(.circular(35))
-                      ),
-                      clipBehavior: .hardEdge,
-                      child: InvitePage(),
-                    );
-                  });
-                },
-                icon: const Icon(CupertinoIcons.settings_solid),
-              ),
+        : IconButton(
+            onPressed: () {
+              showAdaptiveModalSheet(context, (_) {
+                return Container(
+                  decoration:
+                  BoxDecoration(
+                      borderRadius: .all(.circular(35))
+                  ),
+                  clipBehavior: .hardEdge,
+                  child: InvitePage(),
+                );
+              });
+            },
+            icon: const Icon(CupertinoIcons.add),
+          ),
+        SizedBox.fromSize(
+          size: const Size(6, 1),
+        ),
+        GlassButton(
+          SFSymbolName: "gear",
+          onPressed: () {
+            showMaterialModalBottomSheet(
+
+              bounce: true,
+              expand: false,
+              context: context,
+              builder: (context) => SettingsPage()
+            );
+          },
+        ),
         SizedBox.fromSize(
           size: const Size(6, 1),
         ),

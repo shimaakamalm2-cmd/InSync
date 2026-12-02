@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';//timestamp exists in firestore not dart so has to be imported
 import 'package:insync/model/user.dart';
-class invitationCode {
+
+class InvitationCode {
   final String code;// document ID used as invitation code 
   final String depId;
   final UserRole role;
@@ -9,7 +10,7 @@ class invitationCode {
   final DateTime expiresAt;
   final bool used;
 
-    invitationCode({
+    InvitationCode({
     required this.code,
     required this.depId,
     required this.role,
@@ -20,11 +21,11 @@ class invitationCode {
   });
 
 //factory extracts the data in firestore (reads)
-  factory invitationCode.fromMap(
+  factory InvitationCode.fromMap(
     Map<String, dynamic> map,
     String code,
   ) {
-    return invitationCode(
+    return InvitationCode(
       code: code,
       depId: map['depId'],
       role: UserRole.values.byName(map['role']),

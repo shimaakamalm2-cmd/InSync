@@ -28,8 +28,6 @@ class CalendarCarousel extends StatefulWidget {
 
 class _CalendarCarouselState extends State<CalendarCarousel> {
 
-  final CarouselScrollPhysics _carouselScrollPhysics = CarouselScrollPhysics();
-
   @override
   Widget build(BuildContext context) {
     // carouselScrollPhysics.carriedMomentum(80);

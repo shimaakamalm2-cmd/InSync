@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/model/user.dart';
-import 'package:insync/services/ProjectService.dart';
+import 'package:insync/services/project_service.dart';
 
 class TicketService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;

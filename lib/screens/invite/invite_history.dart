@@ -3,8 +3,8 @@ import 'package:cupertino_native_better/cupertino_native.dart' hide LiquidGlassC
 import 'package:flutter/cupertino.dart';
 import 'package:inspire_blur/inspire_blur.dart';
 import 'package:insync/model/invite.dart';
-import 'package:insync/screens/empty_fallback.dart';
-import 'package:insync/services/InvitationCodeService.dart';
+import 'package:insync/screens/fallbacks/empty_fallback.dart';
+import 'package:insync/services/invitation_code_service.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/button.dart';
@@ -49,7 +49,7 @@ class _InviteHistoryState extends State<InviteHistory> {
   Widget build(BuildContext context) {
 
     return ConstrainedBox(
-      constraints: .tight(.fromHeight(430)),
+      constraints: .expand(height: 430),
       child: Container(
         decoration: BoxDecoration(borderRadius: .all(.circular(35))),
         clipBehavior: .hardEdge,
@@ -172,6 +172,12 @@ class _InviteHistoryState extends State<InviteHistory> {
                                       title:
                                       value.id,
                                       subtext: "Expires ${DateFormat.yMMMd().format(value.expiryDate)}",
+
+                                      onTap: () {
+                                        setState(() {
+                                          selections[value] = !selections[value]!;
+                                        });
+                                      },
                                       leadingAccessory: InSyncCheckbox(
                                           color: InSyncColors.red,
                                           value: selections[value]!,

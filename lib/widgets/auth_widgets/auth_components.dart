@@ -101,7 +101,7 @@ class _OnboardingSkeletonState extends State<OnboardingSkeleton>
                   child: CNButton.icon(icon: CNSymbol('chevron.left', size: 16), config: .new(width: 20, minHeight: 40, shrinkWrap: false), onPressed: () {
                     Navigator.maybePop(context).then((onValue) {
                       if (onValue) {
-                        if (Navigator.canPop(context)) {
+                        if (context.mounted && Navigator.canPop(context)) {
                           logoOffset = 250;
                           setState(() {});
                           Navigator.pop(context);

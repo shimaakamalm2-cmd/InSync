@@ -178,7 +178,7 @@ On iOS the menu icon becomes filled whenever the sort isn't `'Alphabetically'` (
 
 ## 6. Search tab
 
-`lib/screens/placeholder_page.dart` shows a hammer icon and "Page is under construction". **It has nothing interactive.**
+`../lib/screens/fallbacks/placeholder_page.dart` shows a hammer icon and "Page is under construction". **It has nothing interactive.**
 
 ---
 

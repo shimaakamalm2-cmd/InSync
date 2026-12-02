@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:insync/screens/home_screen.dart';
+import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/screens/my_ticket_screen.dart';
 import 'package:insync/widgets/common/bottom_nav_bar.dart';
 import 'package:insync/screens/project/project_list.dart';
+import 'package:quick_actions/quick_actions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../widgets/common/modal.dart';
 
 int _selectedIndex = 0;
 
@@ -27,6 +31,7 @@ class _StartPageState extends State<StartPage> {
   @override
   void initState() {
     super.initState();
+
     widget.prefs.then((value) {
       setState(() {
         _selectedIndex = value.getInt("tab_index") ?? _selectedIndex;
@@ -36,6 +41,40 @@ class _StartPageState extends State<StartPage> {
 
   @override
   Widget build(BuildContext context) {
+
+    const quickActions = QuickActions();
+    quickActions.initialize((String shortcutType) {
+      if (shortcutType == 'invite') {
+        showAdaptiveModalSheet(context, (_) => InvitePage());
+      } else if (shortcutType == 'projects') {
+        setState(() {
+          _selectedIndex = 2;
+        });
+      } else if (shortcutType == 'tickets') {
+        setState(() {
+          _selectedIndex = 1;
+        });
+      }
+    });
+
+    quickActions.setShortcutItems(<ShortcutItem>[
+      const ShortcutItem(
+          type: 'invite',
+          localizedTitle: 'Invite',
+          icon: 'person_plus'
+      ),
+      const ShortcutItem(
+        type: 'projects',
+        localizedTitle: 'Projects',
+        icon: 'projects',
+      ),
+      const ShortcutItem(
+        type: 'tickets',
+        localizedTitle: 'My Tickets',
+        icon: 'ticket',
+      ),
+    ]);
+
     return Scaffold(
       extendBody: true,
       // TODO: Resolve Navigator issue

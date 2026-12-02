@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:insync/screens/auth-screens/auth_navigation.dart';
-import 'package:insync/services/OrgServices.dart';
+import 'package:insync/services/org_services.dart';
 import 'package:insync/services/auth_service.dart';
 import 'package:insync/widgets/auth_widgets/auth_components.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';

@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:insync/model/org/invitationCode.dart';
+import 'package:insync/model/org/invitation_code.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance; //instance to use auth for its functions
@@ -24,9 +24,9 @@ class AuthService {
         }
         final inviteDoc = result.docs.first;
         //converting the doc into model using the fromMap
-        final invitation_code = invitationCode.fromMap(inviteDoc.data(),inviteDoc.id,);
-        final depId = invitation_code.depId;
-        final role = invitation_code.role;
+        final invitationCode = InvitationCode.fromMap(inviteDoc.data(),inviteDoc.id,);
+        final depId = invitationCode.depId;
+        final role = invitationCode.role;
         final orgId=inviteDoc.reference.parent.parent!.id;
 
     try {
@@ -63,17 +63,17 @@ class AuthService {
   }
 
   //Same logic as prevoius but with login
-  Future<void> login(String email, String password) async {
+  Future<User?> login(String email, String password) async {
     try {
       UserCredential credential = await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
 
-      User? user = credential.user;
+      return credential.user;
 
       //print(user?.uid);
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch (_) {
        rethrow;
     }
   }

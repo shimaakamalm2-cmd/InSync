@@ -1,13 +1,13 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
 import '../colors.dart';
 
 class ContributionCard extends StatefulWidget {
 
-  int dayOfWeek;
-  int closedTickets;
+  final int dayOfWeek;
+  final int closedTickets;
 
-  ContributionCard({super.key, required this.dayOfWeek, required this.closedTickets});
+  const ContributionCard({super.key, required this.dayOfWeek, required this.closedTickets});
 
   @override
   State<StatefulWidget> createState() => ContributionCardState();
@@ -18,7 +18,7 @@ class ContributionCardState extends State<ContributionCard> {
   @override
   Widget build(BuildContext context) {
 
-    return Container( 
+    return SizedBox(
       height: 195,
       width: double.infinity,
       child: Card(

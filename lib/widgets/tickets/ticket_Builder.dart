@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:insync/colors.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/screens/ticket_detail.dart';
 import 'package:insync/widgets/common/insync_list.dart';

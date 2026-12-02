@@ -6,7 +6,6 @@ import 'package:insync/colors.dart';
 import 'package:insync/firebase_options.dart';
 import 'package:insync/screens/start_page.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
-import 'package:quick_actions/quick_actions.dart';
 
 void main() async {
 
@@ -21,24 +20,6 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   runApp(MyApp());
-
-  const quickActions = QuickActions();
-  quickActions.initialize((String shortcutType) {
-    if (shortcutType == 'action_main') {
-      debugPrint('The user tapped on the "Main view" action.');
-    }
-    // More handling code...
-  });
-
-  await quickActions.setShortcutItems(<ShortcutItem>[
-    const ShortcutItem(type: 'action_main', localizedTitle: 'Main view', icon: 'icon_main'),
-    const ShortcutItem(
-      type: 'action_help',
-      localizedTitle: 'Help',
-      localizedSubtitle: 'Tap to get help',
-      icon: 'icon_help',
-    ),
-  ]);
 }
 
 class MyApp extends StatelessWidget {
