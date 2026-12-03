@@ -11,7 +11,7 @@ class Ticket {
   String title;
   String description;
 
-  DateTime dueDate;
+  DateTime? dueDate;
   DateTime lastUpdated;
   DateTime creationDate;
 
