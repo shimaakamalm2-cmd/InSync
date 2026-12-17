@@ -27,7 +27,9 @@ class TicketListItemBuilder {
             ),
             Flexible(
               child: Tag(
-                text: 'Due in ${ticket.dueDate.difference(DateTime.now()).inDays}d', //TODO :change it to hard code
+                text: ticket.dueDate == null
+                    ? 'No due date'
+                    : 'Due in ${ticket.dueDate!.difference(DateTime.now()).inDays}d',
                 backgroundColor: Theme.of(context).colorScheme.tertiaryContainer,
                 textColor: Colors.white,
               ),

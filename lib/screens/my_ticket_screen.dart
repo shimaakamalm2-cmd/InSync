@@ -5,6 +5,8 @@ import "package:insync/model/project.dart";
 import "package:insync/model/ticket.dart";
 import "package:insync/model/user.dart";
 import "package:insync/widgets/common/insync_list.dart";
+// import "package:insync/services/TicketService.dart";
+import "package:insync/widgets/common/InSync_list.dart";
 import "package:insync/widgets/tickets/sorting_tickets.dart";
 import "package:insync/widgets/tickets/buildSection.dart";
 import "package:insync/widgets/calendar_carousel.dart";
@@ -26,6 +28,11 @@ int _selectedCalIndex = 0;
 
 class _MyTicketScreenState extends State<MyTicketScreen> {
   late final List<Ticket> tickets = getSampleTickets();
+  // late Future<List<Ticket>> _tickets = TicketService.getSignedInTickets();
+
+  // void _reloadTickets() {
+  //   setState(() => _tickets = TicketService.getSignedInTickets());
+  // }
 
   Widget _buildFilterMenu(BuildContext context) {
     return NativeLiquidGlassUtils.supportsLiquidGlass
@@ -95,6 +102,27 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
 
   @override
   Widget build(BuildContext context) {
+  //   return FutureBuilder(
+  //     future: _tickets,
+  //     builder: (context, snapshot) {
+  //       final tickets = snapshot.data;
+  //       if (tickets != null) return _buildTickets(context, tickets);
+  //       return Scaffold(
+  //         appBar: InSyncAppBar(title: 'My Tickets'),
+  //         body: Center(
+  //           child: snapshot.hasError
+  //               ? TextButton(
+  //                   onPressed: _reloadTickets,
+  //                   child: const Text('Could not load tickets. Retry'),
+  //                 )
+  //               : const CircularProgressIndicator(),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+
+  // Widget _buildTickets(BuildContext context, List<Ticket> tickets) {
     // sorting the tickets
     final sortedTickets = TicketSorting.sortTickets(tickets, sortLabel);
     //grouping the sorted tickets by priority ( if priority is selected)
@@ -159,7 +187,9 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
 
               const SizedBox(height: 10),
 
-              //---------sorting logic and display----
+              // if (tickets.isEmpty)
+              //   const Text('No assigned tickets')
+              // else if (sortLabel == 'By priority')
               if (sortLabel == 'By priority')
                 //... refer to the grouped tickets (high, medium, low)
                 ...Priority.values.map((priority) {

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/model/user.dart';
@@ -47,7 +48,7 @@ class TicketService {
       Priority.values.byName(data['priority']), //saved as string
       data['title'],
       data['description'],
-      (data['dueDate'] as Timestamp).toDate(), //saved as Firestore Timestamp
+      (data['dueDate'] as Timestamp?)?.toDate(), //saved as Firestore Timestamp
       (data['lastUpdated'] as Timestamp).toDate(),
       (data['creationDate'] as Timestamp).toDate(),
       assignedBy,
@@ -71,7 +72,9 @@ class TicketService {
   }
 
   //reads a project doc and turns it into a model
-  Future<Project> _getProject(DocumentReference<Map<String, dynamic>> projRef) async {
+  Future<Project> _getProject(
+    DocumentReference<Map<String, dynamic>> projRef,
+  ) async {
     final doc = await projRef.get();
     return Project.fromMap(doc.data()!, doc.id);
   }
@@ -85,42 +88,77 @@ class TicketService {
     String title,
     String description,
     Priority priority,
-    DateTime dueDate,
-    String assignedBy,         // uid of the one who made the ticket
-    List<String> assignedTo,   // uids of the employees
-    bool isConfirmed,          // false when the ai makes it , true when a person makes it
-    {String? meetingId}
-  ) async {
+    DateTime? dueDate,
+    String assignedBy, // uid of the one who made the ticket
+    List<String> assignedTo, // uids of the employees
+    bool
+    isConfirmed, { // false when the ai makes it , true when a person makes it
+    String? meetingId,
+  }) async {
     final ticketRef = _ticketsRef(orgId, projId).doc(); // auto ID of ticket
     final now = DateTime.now();
 
-    await ticketRef.set({
-      'ticketId': ticketRef.id,
-      'orgId': orgId,
-      'projId': projId,
-      'title': title,
-      'description': description,
-      'priority': priority.name,
-      'status': 'todo',        // todo -> inProgress -> done
-      'dueDate': Timestamp.fromDate(dueDate),
-      'creationDate': Timestamp.fromDate(now),
-      'lastUpdated': Timestamp.fromDate(now),
-      'assignedBy': assignedBy,
-      'assignedToIds': assignedTo,
-      'isConfirmed': isConfirmed,
-      'meetingId': meetingId,
-    });
+    await ticketRef.set(
+      ticketData(
+        ticketId: ticketRef.id,
+        orgId: orgId,
+        projId: projId,
+        title: title,
+        description: description,
+        priority: priority,
+        dueDate: dueDate,
+        assignedBy: assignedBy,
+        assignedTo: assignedTo,
+        isConfirmed: isConfirmed,
+        meetingId: meetingId,
+        now: now,
+      ),
+    );
 
-    //a new ticket changes the done / all ratio
     await _projectService.recalculateProgression(orgId, projId);
-
     return ticketRef.id;
   }
+
+  static Map<String, dynamic> ticketData({
+    required String ticketId,
+    required String orgId,
+    required String projId,
+    required String title,
+    required String description,
+    required Priority priority,
+    required DateTime? dueDate,
+    required String assignedBy,
+    required List<String> assignedTo,
+    required bool isConfirmed,
+    required DateTime now,
+    String? meetingId,
+  }) => {
+    'ticketId': ticketId,
+    'orgId': orgId,
+    'projId': projId,
+    'title': title,
+    'description': description,
+    'priority': priority.name,
+    'status': 'todo', // todo -> inProgress -> done
+    'dueDate': dueDate == null ? null : Timestamp.fromDate(dueDate),
+    'creationDate': Timestamp.fromDate(now),
+    'lastUpdated': Timestamp.fromDate(now),
+    'assignedBy': assignedBy,
+    'assignedToIds': assignedTo,
+    'isConfirmed': isConfirmed,
+    'meetingId': meetingId,
+  };
 
   //---------------
   //gets every ticket assigned to this user from all projects
   //collectionGroup searches every "tickets" subcollection at once
   //only confirmed tickets , the unconfirmed ones are still waiting for review
+  // static Future<List<Ticket>> getSignedInTickets() async {
+  //   final uid = FirebaseAuth.instance.currentUser?.uid;
+  //   if (uid == null) return [];
+  //   return TicketService().getMyTickets(uid);
+  // }
+
   Future<List<Ticket>> getMyTickets(String uid) async {
     final result = await _db
         .collectionGroup('tickets')
@@ -137,7 +175,9 @@ class TicketService {
       final projRef = doc.reference.parent.parent!;
       projectsCache[projRef.path] ??= await _getProject(projRef);
 
-      tickets.add(await _ticketFromDoc(doc, projectsCache[projRef.path]!, usersCache));
+      tickets.add(
+        await _ticketFromDoc(doc, projectsCache[projRef.path]!, usersCache),
+      );
     }
 
     return tickets;
@@ -161,10 +201,14 @@ class TicketService {
 
   //---------------
   //gets the tickets the ai made that nobody confirmed yet
-  Future<List<Ticket>> getUnconfirmedTickets(String orgId, String projId) async {
+  Future<List<Ticket>> getUnconfirmedTickets(
+    String orgId,
+    String projId,
+  ) async {
     final ticketsRef = _ticketsRef(orgId, projId);
-    final result =
-        await ticketsRef.where('isConfirmed', isEqualTo: false).get();
+    final result = await ticketsRef
+        .where('isConfirmed', isEqualTo: false)
+        .get();
 
     final project = await _getProject(ticketsRef.parent!);
     final usersCache = <String, UserModel>{};
@@ -184,10 +228,10 @@ class TicketService {
     String ticketId,
     String status,
   ) async {
-    await _ticketsRef(orgId, projId).doc(ticketId).update({
-      'status': status,
-      'lastUpdated': Timestamp.now(),
-    });
+    await _ticketsRef(
+      orgId,
+      projId,
+    ).doc(ticketId).update({'status': status, 'lastUpdated': Timestamp.now()});
 
     await _projectService.recalculateProgression(orgId, projId);
   }
@@ -201,13 +245,13 @@ class TicketService {
     String title,
     String description,
     Priority priority,
-    DateTime dueDate,
+    DateTime? dueDate,
   ) async {
     await _ticketsRef(orgId, projId).doc(ticketId).update({
       'title': title,
       'description': description,
       'priority': priority.name,
-      'dueDate': Timestamp.fromDate(dueDate),
+      'dueDate': dueDate == null ? null : Timestamp.fromDate(dueDate),
       'lastUpdated': Timestamp.now(),
     });
   }
