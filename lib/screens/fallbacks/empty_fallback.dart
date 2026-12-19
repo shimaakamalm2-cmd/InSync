@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:insync/colors.dart';
 
 final String _defaultPlaceHolderText = "Nothing to show";
 final int _defaultAlpha = 150;
@@ -20,18 +21,17 @@ class EmptyFallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Column(
+    return Column(
         spacing: spacing,
         mainAxisAlignment: .center,
         children: [
           Center(
-            child: icon ?? Icon(CupertinoIcons.collections, size: 76, color: Colors.grey.withAlpha(_defaultAlpha),),
+            child: ExclusionFilter(
+                child: icon ?? Icon(CupertinoIcons.collections, size: 76, color: Colors.grey.withAlpha(_defaultAlpha),)
+            ),
           ),
           child ?? Text(_defaultPlaceHolderText, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.grey.withAlpha(150)))
         ],
-      ),
     );
   }
 }

@@ -29,6 +29,10 @@ class StartPage extends StatefulWidget {
 
 class _StartPageState extends State<StartPage> {
 
+  final _navigatorKeys = List.generate(3,
+        (_) => GlobalKey<NavigatorState>(),
+  );
+
   @override
   void initState() {
     super.initState();
@@ -91,7 +95,26 @@ class _StartPageState extends State<StartPage> {
       //     });
       //   },
       // ),
-      body: widget.tabs[_selectedIndex],
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: List.generate(3, (index) {
+          return NavigatorPopHandler(
+            enabled: index == _selectedIndex,
+            onPopWithResult: (result) {
+              _navigatorKeys[index].currentState?.pop(result);
+            },
+            child: Navigator(
+              key: _navigatorKeys[index],
+              onGenerateRoute: (settings) {
+                return MaterialPageRoute(
+                  settings: settings,
+                  builder: (_) => widget.tabs[index],
+                );
+              },
+            ),
+          );
+        }),
+      ),
       bottomNavigationBar: AppNavBar(selectedIndex: _selectedIndex, onTabChange: (index) {
         setState(() {
           _selectedIndex = index;

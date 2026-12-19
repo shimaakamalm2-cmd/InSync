@@ -77,20 +77,16 @@ class _MyProjectsScreenState extends State<MyProjectsScreen> {
             ? EmptyFallback()
             : ListView(
           children: [
+            SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  InSyncList(
+              child: InSyncList(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     padding: EdgeInsets.zero,
                     items: ProjectListItemBuilder.build(context, projects),
                   ),
-                ],
               ),
-            ),
           ],
         ),
       )
