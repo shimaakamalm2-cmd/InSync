@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:insync/screens/home_screen.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/screens/my_ticket_screen.dart';
+import 'package:insync/screens/project/project_creation.dart';
 import 'package:insync/widgets/common/bottom_nav_bar.dart';
 import 'package:insync/screens/project/project_list.dart';
 import 'package:quick_actions/quick_actions.dart';
@@ -95,7 +96,14 @@ class _StartPageState extends State<StartPage> {
         setState(() {
           _selectedIndex = index;
         });
-      },),
+      },
+      onCreateProject: () {
+        showAdaptiveModalSheet(
+          context,
+          (_) => ProjectCreationSheet(),
+    );
+  },
+      ),
     );
   }
 }
