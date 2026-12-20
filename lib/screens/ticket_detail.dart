@@ -79,7 +79,7 @@ class TicketDetailPageState extends State<TicketDetailPage> {
             child: Container(
               padding: .symmetric(horizontal: 15),
               child: AppBar(
-                systemOverlayStyle: .dark,
+                systemOverlayStyle: MediaQuery.of(context).platformBrightness == .light ? .dark : .light,
                 automaticallyImplyLeading: NativeLiquidGlassUtils.supportsLiquidGlass ? false : true,
                 centerTitle: false,
                 toolbarHeight: 65,
