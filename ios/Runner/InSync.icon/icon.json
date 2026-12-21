@@ -13,35 +13,19 @@
       "blur-material" : 0.5,
       "layers" : [
         {
-          "blend-mode-specializations" : [
-            {
-              "appearance" : "tinted",
-              "value" : "normal"
-            }
-          ],
           "fill-specializations" : [
             {
               "appearance" : "dark",
               "value" : {
-                "solid" : "display-p3:0.94971,0.66260,0.32861,1.00000"
-              }
-            },
-            {
-              "appearance" : "tinted",
-              "value" : {
-                "solid" : "display-p3:0.94971,0.66260,0.32861,1.00000"
+                "linear-gradient" : [
+                  "display-p3:0.93262,0.70605,0.43701,1.00000",
+                  "display-p3:0.94141,0.60449,0.24609,1.00000"
+                ]
               }
             }
           ],
-          "glass" : true,
-          "image-name" : "4 – Layer 4.png",
-          "name" : "4 – Layer 4",
-          "opacity-specializations" : [
-            {
-              "appearance" : "tinted",
-              "value" : 1
-            }
-          ]
+          "image-name" : "4 – Layer.png",
+          "name" : "4 – Layer"
         }
       ],
       "lighting" : "individual",
@@ -63,31 +47,7 @@
     {
       "blur-material" : 0.5,
       "layers" : [
-        {
-          "blend-mode-specializations" : [
-            {
-              "appearance" : "tinted",
-              "value" : "normal"
-            }
-          ],
-          "fill-specializations" : [
-            {
-              "appearance" : "dark",
-              "value" : {
-                "solid" : "display-p3:0.94971,0.66260,0.32861,1.00000"
-              }
-            },
-            {
-              "appearance" : "tinted",
-              "value" : {
-                "solid" : "display-p3:0.94971,0.66260,0.32861,1.00000"
-              }
-            }
-          ],
-          "glass" : true,
-          "image-name" : "3 – Layer 4.png",
-          "name" : "3 – Layer 4"
-        }
+
       ],
       "lighting" : "individual",
       "name" : "Group",
@@ -101,6 +61,33 @@
         "opacity" : 0.5
       },
       "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    },
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:0.93262,0.70605,0.43701,1.00000",
+                  "display-p3:0.94141,0.60449,0.24609,1.00000"
+                ]
+              }
+            }
+          ],
+          "image-name" : "3 – Layer.png",
+          "name" : "3 – Layer"
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
       "translucency" : {
         "enabled" : true,
         "value" : 0.3

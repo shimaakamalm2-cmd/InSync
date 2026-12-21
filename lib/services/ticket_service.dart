@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/model/user.dart';
@@ -34,6 +34,8 @@ class TicketService {
     Map<String, UserModel> usersCache,
   ) async {
     final data = doc.data()!;
+
+    if (kDebugMode) print(doc.data());
 
     final assignedBy = await _getUser(data['assignedBy'], usersCache);
 

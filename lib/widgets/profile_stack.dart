@@ -73,7 +73,7 @@ class ProfileStack extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: .expand(width: 30, height: 30),
                   child: ClipPath(
-                    clipper: ClipNotchedCircle(),
+                    clipper: LeftClipNotchedCircle(),
                     clipBehavior: .hardEdge,
                     child: Container(
                       color: Theme.of(context).colorScheme.tertiaryContainer,
@@ -100,7 +100,7 @@ class ProfileStack extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: .expand(width: 30, height: 30),
                   child: ClipPath(
-                    clipper: ClipNotchedCircle(),
+                    clipper: LeftClipNotchedCircle(),
                     clipBehavior: .hardEdge,
                     child: children[mapCounter],
                   ),

@@ -57,7 +57,10 @@ dependencies:
   flutter_email_sender: ^11.2.0
   flutter_animate: ^4.5.2
   freezed: ^4.0.3
+  image: ^4.13.1
   modal_bottom_sheet: ^3.0.0
+  image_picker: ^1.2.4
+  dotted_border: ^3.1.0
 
 
 dev_dependencies:

@@ -1,12 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/cupertino_native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:insync/screens/my_ticket_screen.dart';
-import 'package:insync/screens/settings_page.dart';
-import 'package:insync/screens/ticket_detail.dart';
+import 'package:insync/screens/ticket/my_ticket_screen.dart';
+import 'package:insync/screens/ticket/ticket_detail.dart';
 import 'package:insync/widgets/common/modal.dart';
-import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -55,7 +52,8 @@ class InSyncAppBarState extends State<InSyncAppBar> {
     return AppBar(
       centerTitle: false,
       forceMaterialTransparency: true,
-      backgroundColor: Colors.transparent,
+      // Keep this commented out to stop the status bar from becoming invisible
+      // backgroundColor: Colors.transparent,
       toolbarHeight: 65,
       automaticallyImplyLeading: widget.showBackButton,
       title: Text(
@@ -104,13 +102,13 @@ class InSyncAppBarState extends State<InSyncAppBar> {
         GlassButton(
           SFSymbolName: "gear",
           onPressed: () {
-            showMaterialModalBottomSheet(
-
-              bounce: true,
-              expand: false,
-              context: context,
-              builder: (context) => SettingsPage()
-            );
+            // showMaterialModalBottomSheet(
+            //
+            //   bounce: true,
+            //   expand: false,
+            //   context: context,
+            //   builder: (context) => SettingsPage()
+            // );
           },
         ),
         SizedBox.fromSize(
@@ -173,7 +171,7 @@ class InSyncAppBarState extends State<InSyncAppBar> {
                        MaterialPageRoute(builder: (builder) => TicketDetailPage(ticket: getSampleTickets()[0])));
                    break;
                  case 1:
-                   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => OnboardingScreen()), (_) => false);
+                   Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => OnboardingScreen()), (_) => false);
                    break;
                }
            }

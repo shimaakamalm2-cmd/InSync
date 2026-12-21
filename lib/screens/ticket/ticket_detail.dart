@@ -77,8 +77,9 @@ class TicketDetailPageState extends State<TicketDetailPage> {
           PreferredSize(
             preferredSize: .fromHeight(70),
             child: Container(
-              padding: .directional(start: 15, end: 15),
+              padding: .symmetric(horizontal: 15),
               child: AppBar(
+                systemOverlayStyle: MediaQuery.of(context).platformBrightness == .light ? .dark : .light,
                 automaticallyImplyLeading: NativeLiquidGlassUtils.supportsLiquidGlass ? false : true,
                 centerTitle: false,
                 toolbarHeight: 65,
@@ -147,7 +148,7 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                         InSyncListItem(
                           boldTitle: true,
                           title: "Due Date",
-                          trailingAccessory: Text(DateFormat.yMMMEd().format(widget.ticket.dueDate), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: .w600, fontSize: 13))
+                          trailingAccessory: Text(DateFormat.yMMMEd().format(widget.ticket.dueDate?? DateTime.now()), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: .w600, fontSize: 13))
                         ),
                         InSyncListItem(
                             boldTitle: true,

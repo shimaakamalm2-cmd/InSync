@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+  import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
@@ -27,11 +27,24 @@ class _MyProjectsScreenState extends State<MyProjectsScreen> {
   void initState() {
     super.initState();
     _loadProjects();
+    ProjectService.projectsChanged.addListener(_loadProjects);
+  }
+
+  @override
+  void dispose() {
+    ProjectService.projectsChanged.removeListener(_loadProjects);
+    super.dispose();
   }
 
   Future<void> _loadProjects() async {
     try {
-      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final authUser = FirebaseAuth.instance.currentUser;
+      if (authUser == null) {
+        //not logged in yet , nothing to load
+        if (mounted) setState(() => isLoadingProject = false);
+        return;
+      }
+      final uid = authUser.uid;
 
       final user = await FirebaseFirestore.instance
           .collection('users')
@@ -49,7 +62,6 @@ class _MyProjectsScreenState extends State<MyProjectsScreen> {
       });
     } catch (e, st) {
       debugPrint('Load projects failed: $e\n$st');
-      if (!mounted) return;
       if (!mounted) return;
 
       setState(() {
@@ -77,20 +89,16 @@ class _MyProjectsScreenState extends State<MyProjectsScreen> {
             ? EmptyFallback()
             : ListView(
           children: [
+            SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  InSyncList(
+              child: InSyncList(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     padding: EdgeInsets.zero,
                     items: ProjectListItemBuilder.build(context, projects),
                   ),
-                ],
               ),
-            ),
           ],
         ),
       )
