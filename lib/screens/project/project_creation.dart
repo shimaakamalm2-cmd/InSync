@@ -1,8 +1,14 @@
 import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/cupertino_native.dart' hide LiquidGlassContainer;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:insync/colors.dart';
+import 'package:insync/model/user.dart';
 import 'package:insync/screens/project/dashed_circle.dart';
 import 'package:insync/screens/project/members.dart';
+import 'package:insync/services/project_service.dart';
+import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/text_field.dart';
 import 'package:insync/widgets/profile_stack.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
@@ -11,13 +17,15 @@ import 'package:native_liquid_glass/native_liquid_glass.dart';
 class ProjectCreationSheet extends StatefulWidget {
   const ProjectCreationSheet({super.key});
   @override
-  State<StatefulWidget> createState() => _ProjectCreationSheetState();
+  State<ProjectCreationSheet> createState() => _ProjectCreationSheetState();
 }
 
 class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  File? _projectImage;//ik its not used now but will
+  final ProjectService _projectService = ProjectService();
+  File? _projectImage;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -26,9 +34,67 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
     super.dispose();
   }
 
-  @override
-  void initState() {
-    super.initState();
+  void _showError(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      GlassSnackBar(text: text, color: InSyncColors.red),
+    );
+  }
+
+  //reads the logged in user's doc to know his org , dep and role
+  Future<UserModel?> _getCurrentUser() async {
+    final authUser = FirebaseAuth.instance.currentUser;
+    if (authUser == null) return null;
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(authUser.uid)
+        .get();
+    if (!doc.exists) return null;
+    return UserModel.fromMap(doc.data()!, doc.id);
+  }
+
+  Future<void> _saveProject() async {
+    if (_isSaving) return; // ignore double taps
+
+    final name = _nameController.text.trim();
+    final description = _descriptionController.text.trim();
+
+    if (name.isEmpty) {
+      _showError("Please enter a project name.");
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      final user = await _getCurrentUser();
+      if (!mounted) return;
+
+      if (user == null) {
+        _showError("You need to be logged in to create a project.");
+        return;
+      }
+      //only admins and dep heads create projects , employees are added to them
+      if (user.role == UserRole.employee) {
+        _showError("Only admins and department heads can create projects.");
+        return;
+      }
+
+      await _projectService.createProject(
+        user.orgId,
+        name,
+        description,
+        user.depId, // null for the org admin
+        user.id,
+        image: _projectImage,
+      );
+      if (!mounted) return;
+
+      Navigator.of(context).pop(true);
+    } catch (e, st) {
+      debugPrint('Create project failed: $e\n$st');
+      if (mounted) _showError("Couldn't create the project. Please try again.");
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override
@@ -61,29 +127,36 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
             ),
             actions: [
               //sf symbols only render on ios , android gets a material icon button
-              NativeLiquidGlassUtils.supportsLiquidGlass
+              _isSaving
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      ),
+                    )
+                  : NativeLiquidGlassUtils.supportsLiquidGlass
                   ? CNButton.icon(
                       icon: CNSymbol("checkmark", size: 18),
-                      onPressed: () {
-                        // save the project
-                      },
+                      onPressed: _saveProject,
                       config: .new(interaction: true, style: .prominentGlass),
                     )
                   : IconButton.filled(
                       tooltip: 'Create',
                       icon: const Icon(Icons.check, color: Colors.white),
-                      onPressed: () {
-                        // save the project
-                      },
+                      onPressed: _saveProject,
                     ),
               SizedBox(width: 10),
               GlassButton(
                 SFSymbolName: "xmark",
                 fallbackIcon: Icons.close,
                 size: 17,
-                onPressed: () {
-                  if (Navigator.canPop(context)) Navigator.of(context).pop();
-                },
+                onPressed: _isSaving
+                    ? null
+                    : () {
+                        if (Navigator.canPop(context)) Navigator.of(context).pop();
+                      },
               ),
             ],
             actionsPadding: const EdgeInsetsDirectional.only(end: 15),
@@ -142,6 +215,7 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                         hint: "Describe what your project is about here",
                         controller: _descriptionController,
                         textInputAction: TextInputAction.done,
+                        onSubmit: (_) => _saveProject(),
                       ),
                     ),
                     const SizedBox(height: 26),
