@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:cupertino_native_better/cupertino_native.dart' hide LiquidGlassContainer;
 import 'package:flutter/material.dart';
 import 'package:insync/screens/project/dashed_circle.dart';
+import 'package:insync/screens/project/members.dart';
 import 'package:insync/widgets/common/text_field.dart';
 import 'package:insync/widgets/profile_stack.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
@@ -16,7 +17,7 @@ class ProjectCreationSheet extends StatefulWidget {
 class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  File? _projectImage;//ik its not used now but will be when saving
+  File? _projectImage;//ik its not used now but will
 
   @override
   void dispose() {
@@ -149,7 +150,11 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                       ),
                       child: InkWell(
                         onTap: () {
-                          // go to all members page
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const MembersScreen(),
+                            ),
+                          );
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(14),
