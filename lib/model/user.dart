@@ -2,6 +2,7 @@ class UserModel {
   String id;
   String name;
   String email;
+  String? profileImageUrl;
   UserRole role;
 
   String orgId;
@@ -14,6 +15,7 @@ class UserModel {
     required this.role,
     required this.orgId,
     this.depId,
+    this.profileImageUrl,
   });
 
   @override
@@ -30,6 +32,7 @@ class UserModel {
       role: UserRole.values.byName(map['role']),//saved as string
       orgId: map['orgId'],
       depId: map['depId'],
+      profileImageUrl: map['profileImageUrl'],
       );
   }
   Map<String,dynamic> toMap(){
@@ -39,6 +42,7 @@ class UserModel {
     'role': role.name,
     'orgId': orgId,
     'depId': depId,
+    'profileImageUrl': profileImageUrl,
     };
   }
 }
