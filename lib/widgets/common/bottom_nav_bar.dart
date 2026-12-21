@@ -1,17 +1,22 @@
 import 'package:cupertino_native_better/components/popup_menu_button.dart';
 import 'package:cupertino_native_better/components/tab_bar.dart';
 import 'package:cupertino_native_better/style/sf_symbol.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:insync/model/project.dart';
+import 'package:insync/services/project_service.dart';
+import 'package:insync/services/user_service.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
 //GENERATED
 // used as fallback if liquidglassbar is not supported (if not ios 27+)
 // update: now automatically adjusts between tab bars according to the OS and version
-class AppNavBar extends StatelessWidget {
+class AppNavBar extends StatefulWidget {
   int selectedIndex;
   Function(int index) onTabChange;
   final VoidCallback? onCreateProject;
-  final VoidCallback? onAddTicket;
+  final Function(Project)? onAddTicket;
 
   AppNavBar({
     super.key,
@@ -20,6 +25,43 @@ class AppNavBar extends StatelessWidget {
     this.onCreateProject,
     this.onAddTicket
   });
+
+  @override
+  State<AppNavBar> createState() => _AppNavBarState();
+}
+
+class _AppNavBarState extends State<AppNavBar> {
+
+  late final List<CNPopupMenuItem> projectEntries = [];
+  late List<Project> projects = [];
+
+  ProjectService projectService = ProjectService();
+  UserService userService = UserService();
+  bool createTicketEnabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    userService.getUserbyId(FirebaseAuth.instance.currentUser!.uid).then((user) {
+      projectService.getAllProjects(user.orgId).then((projects) {
+
+        this.projects = projects;
+        for (var project in projects) {
+          if (kDebugMode) print(project.name);
+          projectEntries.add(CNPopupMenuItem(
+              label: project.name
+          ));
+          setState(() {
+            createTicketEnabled = true;
+          });
+        }
+      }).onError((error, stackTrace) {
+        print(error);
+        print(stackTrace);
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +80,10 @@ class AppNavBar extends StatelessWidget {
     //       icon: NativeLiquidGlassIcon.sfSymbol('app.shadow'),
     //     ),
     //   ],
-    //   currentIndex: selectedIndex,
+    //   currentIndex: widget.selectedIndex,
     //   onTabSelected: (int index) {
     //
-    //     onTabChange(index);
+    //     widget.onTabChange(index);
     //   },
     //   iosActionButton: .new(
     //     label: 'New',
@@ -56,53 +98,59 @@ class AppNavBar extends StatelessWidget {
 
     return NativeLiquidGlassUtils.supportsLiquidGlass
         ? CNTabBar(
-            items: [
-              CNTabBarItem(label: 'Home', icon: CNSymbol('house.fill')),
-              CNTabBarItem(
-                label: 'Ticket',
-                icon: CNSymbol('ticket.perforated.fill'),
-                // customIcon: TicketIcon.ticket
-              ),
-              CNTabBarItem(label: 'Projects', icon: CNSymbol('app.shadow')),
-              CNTabBarItem(
-                icon: CNSymbol('plus'),
-                menuItems: [
-                  CNPopupMenuItem(
+          items: [
+            CNTabBarItem(label: 'Home', icon: CNSymbol('house.fill')),
+            CNTabBarItem(
+              label: 'Ticket',
+              icon: CNSymbol('ticket.perforated.fill'),
+              // customIcon: TicketIcon.ticket
+            ),
+            CNTabBarItem(label: 'Projects', icon: CNSymbol('app.shadow')),
+            CNTabBarItem(
+              icon: CNSymbol('plus'),
+              menuItems: [
+                // CNPopupMenuItem(
+                //   label: 'Create Ticket',
+                //   icon: CNSymbol('ticket.perforated.fill', size: 18),
+                //   // customIcon: TicketIcon.ticket,
+                // ),
+                CNPopupMenuSubmenu(
                     label: 'Create Ticket',
                     icon: CNSymbol('ticket.perforated.fill', size: 18),
-                    // customIcon: TicketIcon.ticket,
-                  ),
-                  CNPopupMenuItem(
-                    label: 'Create Project',
-                    icon: CNSymbol('app.shadow', size: 18),
-                    ),
-                ],
-                
-              ),
-            ],
-            currentIndex: selectedIndex,
-            onTap: (index) {
-              onTabChange(index);
-            },
-            onMenuSelected: (index, path) {
-                      if (path.isEmpty) return;
-                      switch (path.first) {
-                        case 0:
-                          onAddTicket?.call();
-                        case 1:
-                          onCreateProject?.call();
-                      }
-                    },
-            autoHideOnPageTransition: false,
-            autoHideOnModal: true,
-            splitSpacing: 25,
-            iconSize: 16,
-            split: true,
-          )
+                    enabled: projectEntries.isNotEmpty,
+                    items: projectEntries
+                ),
+                CNPopupMenuItem(
+                  label: 'Create Project',
+                  icon: CNSymbol('app.shadow', size: 18),
+                ),
+              ],
+
+            ),
+          ],
+          currentIndex: widget.selectedIndex,
+          onTap: (index) {
+            widget.onTabChange(index);
+          },
+          onMenuSelected: (index, path) {
+            if (path.isEmpty) return;
+            switch (path.first) {
+              case 0:
+                widget.onAddTicket?.call(projects[index]);
+              case 1:
+                widget.onCreateProject?.call();
+            }
+          },
+          autoHideOnPageTransition: false,
+          autoHideOnModal: true,
+          splitSpacing: 25,
+          iconSize: 16,
+          split: true,
+        )
         : NavigationBar(
-            selectedIndex: selectedIndex,
+            selectedIndex: widget.selectedIndex,
             onDestinationSelected: (int index) {
-              onTabChange(index);
+              widget.onTabChange(index);
             },
             destinations: const [
               NavigationDestination(

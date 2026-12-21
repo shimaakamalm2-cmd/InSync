@@ -143,10 +143,10 @@ class _StartPageState extends State<StartPage> {
             }
           },
           onCreateProject: openCreateProject,
-          onAddTicket: () {
+          onAddTicket: (project) {
             showAdaptiveModalSheet(
               context,
-                  (_) => TicketCreationSheet(),
+                  (_) => TicketCreationSheet(project: project),
             );
           }
       ),
