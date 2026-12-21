@@ -11,12 +11,14 @@ class AppNavBar extends StatelessWidget {
   int selectedIndex;
   Function(int index) onTabChange;
   final VoidCallback? onCreateProject;
+  final VoidCallback? onAddTicket;
 
   AppNavBar({
     super.key,
     this.selectedIndex = 0,
     required this.onTabChange,
     this.onCreateProject,
+    this.onAddTicket
   });
 
   @override
@@ -58,19 +60,21 @@ class AppNavBar extends StatelessWidget {
               CNTabBarItem(label: 'Home', icon: CNSymbol('house.fill')),
               CNTabBarItem(
                 label: 'Ticket',
-                icon: CNSymbol('airplane.ticket.fill'),
+                icon: CNSymbol('ticket.perforated.fill'),
+                // customIcon: TicketIcon.ticket
               ),
               CNTabBarItem(label: 'Projects', icon: CNSymbol('app.shadow')),
               CNTabBarItem(
                 icon: CNSymbol('plus'),
                 menuItems: [
                   CNPopupMenuItem(
-                    label: 'New Ticket',
-                    icon: CNSymbol('checklist'),
+                    label: 'Create Ticket',
+                    icon: CNSymbol('ticket.perforated.fill', size: 18),
+                    // customIcon: TicketIcon.ticket,
                   ),
                   CNPopupMenuItem(
                     label: 'Create Project',
-                    icon: CNSymbol('app.shadow'),
+                    icon: CNSymbol('app.shadow', size: 18),
                     ),
                 ],
                 
@@ -82,12 +86,15 @@ class AppNavBar extends StatelessWidget {
             },
             onMenuSelected: (index, path) {
                       if (path.isEmpty) return;
-                      if (path.first == 1) {
-                        onCreateProject?.call();
+                      switch (path.first) {
+                        case 0:
+                          onAddTicket?.call();
+                        case 1:
+                          onCreateProject?.call();
                       }
                     },
             autoHideOnPageTransition: false,
-            autoHideOnModal: false,
+            autoHideOnModal: true,
             splitSpacing: 25,
             iconSize: 16,
             split: true,
