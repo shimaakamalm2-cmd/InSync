@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:insync/colors.dart';
 import 'package:insync/model/project.dart';
+import 'package:insync/model/ticket.dart';
 import 'package:insync/screens/fallbacks/empty_fallback.dart';
+import 'package:insync/services/user_service.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
 import 'package:insync/widgets/profile_stack_cube.dart';
@@ -18,17 +22,36 @@ class ProjectDetail extends StatefulWidget {
   const ProjectDetail({super.key, required this.project});
 
   @override
-  State<StatefulWidget> createState() => ProjectDetailState();
+  State<StatefulWidget> createState() => _ProjectDetailState();
 }
 
-class ProjectDetailState extends State<ProjectDetail> {
-  TicketService service = TicketService();
+class _ProjectDetailState extends State<ProjectDetail> {
+  TicketService ticketService = TicketService();
+  UserService userService = UserService();
   double opacity = 0;
+
+  late Future<List<Ticket>> fetchable;
+  late final Future<ColorScheme> _backgroundColors =
+  ColorScheme.fromImageProvider(
+    provider: const AssetImage('assets/images/logo.png'),
+    brightness: .dark,
+  );
 
   @override
   void initState() {
     super.initState();
+
+    fetchable = userService
+        .getUserbyId(FirebaseAuth.instance.currentUser!.uid)
+        .then(
+          (user) => ticketService.getUnconfirmedTickets(
+        user.orgId,
+        widget.project.projId,
+      ),
+    );
+
     Future.delayed(Duration(milliseconds: 300), () {
+      if (!mounted) return;
       setState(() {
         opacity = 1;
       });
@@ -41,11 +64,8 @@ class ProjectDetailState extends State<ProjectDetail> {
       color: Theme.of(context).scaffoldBackgroundColor,
       child: Stack(
         children: [
-          FutureBuilder(
-            future: ColorScheme.fromImageProvider(
-              provider: Image.asset('assets/images/logo.png').image,
-              brightness: .dark,
-            ),
+          FutureBuilder<ColorScheme>(
+            future: _backgroundColors,
             builder: (context, snapshot) {
               if (snapshot.hasData) {
                 return AnimatedOpacity(
@@ -59,10 +79,19 @@ class ProjectDetailState extends State<ProjectDetail> {
                       gradient: RadialGradient(
                         colors: [
                           ?snapshot.data?.primary.withValues(
-                            alpha: 255,
-                            red: snapshot.data!.primary.r - 0.15,
-                            green: snapshot.data!.primary.g - 0.15,
-                            blue: snapshot.data!.primary.b - 0.15,
+                            alpha: 1,
+                            red: (snapshot.data!.primary.r - 0.15).clamp(
+                              0.0,
+                              1.0,
+                            ),
+                            green: (snapshot.data!.primary.g - 0.15).clamp(
+                              0.0,
+                              1.0,
+                            ),
+                            blue: (snapshot.data!.primary.b - 0.15).clamp(
+                              0.0,
+                              1.0,
+                            ),
                           ),
                           Theme.of(context).scaffoldBackgroundColor,
                         ],
@@ -89,11 +118,11 @@ class ProjectDetailState extends State<ProjectDetail> {
                 padding: .symmetric(horizontal: 15),
                 child: AppBar(
                   systemOverlayStyle:
-                      MediaQuery.of(context).platformBrightness == .light
+                  MediaQuery.of(context).platformBrightness == .light
                       ? .dark
                       : .light,
                   automaticallyImplyLeading:
-                      NativeLiquidGlassUtils.supportsLiquidGlass ? false : true,
+                  NativeLiquidGlassUtils.supportsLiquidGlass ? false : true,
                   centerTitle: false,
                   toolbarHeight: 65,
                   title: Text(
@@ -108,18 +137,18 @@ class ProjectDetailState extends State<ProjectDetail> {
                   backgroundColor: Colors.transparent,
                   leading: NativeLiquidGlassUtils.supportsLiquidGlass
                       ? LiquidGlassButton.icon(
-                          onPressed: () {
-                            if (Navigator.canPop(context))
-                              Navigator.pop(context);
-                          },
-                          icon: NativeLiquidGlassIcon.sfSymbol("chevron.left"),
-                        )
+                    onPressed: () {
+                      if (Navigator.canPop(context))
+                        Navigator.pop(context);
+                    },
+                    icon: NativeLiquidGlassIcon.sfSymbol("chevron.left"),
+                  )
                       : IconButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                          icon: Icon(Icons.arrow_back_ios_new),
-                        ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: Icon(Icons.arrow_back_ios_new),
+                  ),
 
                   actions: [],
 
@@ -130,114 +159,282 @@ class ProjectDetailState extends State<ProjectDetail> {
             ),
             body: Container(
               padding: .symmetric(horizontal: 15),
-              child: ListView(
-                children: [
-                  Column(
-                    spacing: 20,
-                    children: [
-                      InSyncList(
-                        padding: .zero,
-                        shrinkWrap: true,
-                        items: [
-                          InSyncListItem(subtext: widget.project.description),
+              child: RefreshIndicator(
+                backgroundColor: Colors.transparent,
+                strokeWidth: 2,
+                elevation: 0.5,
+                onRefresh: () {
+                  return fetchable  = userService
+                      .getUserbyId(FirebaseAuth.instance.currentUser!.uid)
+                      .then(
+                        (user) => ticketService.getUnconfirmedTickets(
+                      user.orgId,
+                      widget.project.projId,
+                    ),
+                  );
+                },
+                child: FutureBuilder<List<Ticket>>(
+                  future: fetchable,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == .waiting &&
+                        !snapshot.hasData) {
+                      return ListView(
+                        children: [
+                          SizedBox(
+                            height:
+                            MediaQuery.orientationOf(context) == .portrait
+                                ? MediaQuery.of(context).size.height / 1.5
+                                : MediaQuery.of(context).size.width / 4.25,
+                            child: InSyncLogoSpinner(color: Colors.white),
+                          ),
                         ],
-                      ),
-                      GridView.count(
-                        physics: NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 15,
+                      );
+                    }
+                    if (snapshot.hasError) {
+                      if (kDebugMode) print(snapshot.error);
+                      return ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
                         children: [
                           Container(
-                            height: 178,
-                            padding: .all(12),
-                            child: Column(
-                              mainAxisAlignment: .spaceBetween,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: .spaceBetween,
-                                  children: [
-                                    Text(
-                                      "Tickets",
-                                      style: .new(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                        fontWeight: .w500,
-                                      ),
+                            padding: .directional(top: 30),
+                            child: SizedBox(
+                              height:
+                              MediaQuery.orientationOf(context) == .portrait
+                                  ? MediaQuery.of(context).size.height / 1.65
+                                  : MediaQuery.of(context).size.width / 4.25,
+                              child: Column(
+                                spacing: 20,
+                                mainAxisAlignment: .center,
+                                children: [
+                                  Center(
+                                    child: Icon(
+                                      CupertinoIcons.xmark_circle,
+                                      size: 76,
                                     ),
-                                    Icon(
-                                      Icons.arrow_forward_ios_rounded,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                      size: 16,
+                                  ),
+                                  Text(
+                                    snapshot.error.toString(),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
                                     ),
-                                  ],
+                                    textAlign: .center,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    return ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        Column(
+                          spacing: 20,
+                          children: [
+                            InSyncList(
+                              physics: NeverScrollableScrollPhysics(),
+                              padding: .zero,
+                              shrinkWrap: true,
+                              items: [
+                                InSyncListItem(
+                                  subtext: widget.project.description,
                                 ),
-                                // ExclusionFilter(
-                                //   child: Divider(
-                                //       height: 0,
-                                //       thickness: 0.5,
-                                //       color: Color.fromARGB(180, 94, 94, 94)
-                                //   ),
-                                // )
-                                Expanded(
-                                  child: Stack(
-                                    alignment: .center,
+                              ],
+                            ),
+                            GridView.count(
+                              physics: NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 15,
+                              mainAxisExtent: 178,
+                              children: [
+                                Container(
+                                  height: 178,
+                                  padding: .all(12),
+                                  child: Column(
+                                    mainAxisAlignment: .spaceBetween,
                                     children: [
-                                      SvgPicture.asset(
-                                        fit: .fill,
-                                        'assets/images/simple_ticket.svg',
-                                        colorFilter: .mode(
-                                          Theme.of(context)
-                                              .colorScheme
-                                              .tertiaryContainer
-                                              .withAlpha(150),
-                                          .srcIn,
-                                        ),
+                                      Row(
+                                        mainAxisAlignment: .spaceBetween,
+                                        children: [
+                                          Text(
+                                            "Tickets",
+                                            style: .new(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                              fontWeight: .w500,
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.arrow_forward_ios_rounded,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                            size: 16,
+                                          ),
+                                        ],
                                       ),
-                                      Positioned.directional(
-                                        end: 36,
-                                        top: 34,
-                                        textDirection: .rtl,
-                                        child: ScreenFilter(
-                                          child: Column(
-                                            children: [
-                                              SizedBox(
-                                                height: 40,
-                                                child: Text(
-                                                  "124",
-                                                  style: .new(
-                                                    fontFamily:
-                                                        "SF-Pro-Rounded",
-                                                    color: Color.fromARGB(
-                                                      100,
-                                                      255,
-                                                      255,
-                                                      255,
+                                      // ExclusionFilter(
+                                      //   child: Divider(
+                                      //       height: 0,
+                                      //       thickness: 0.5,
+                                      //       color: Color.fromARGB(180, 94, 94, 94)
+                                      //   ),
+                                      // )
+                                      Expanded(
+                                        child: Stack(
+                                          alignment: .center,
+                                          children: [
+                                            SvgPicture.asset(
+                                              fit: .fill,
+                                              'assets/images/simple_ticket.svg',
+                                              colorFilter: .mode(
+                                                Theme.of(context)
+                                                    .colorScheme
+                                                    .tertiaryContainer
+                                                    .withAlpha(150),
+                                                    .srcIn,
+                                              ),
+                                            ),
+                                            Positioned.directional(
+                                              end: (snapshot.data?.length ?? 0) > 10 ? 36 : 48,
+                                              top: (snapshot.data?.length ?? 0) > 10 ? 34 : 32,
+                                              textDirection: .rtl,
+                                              child: ScreenFilter(
+                                                child: Column(
+                                                  children: [
+                                                    SizedBox(
+                                                      height: 40,
+                                                      child: Text(
+                                                        snapshot.data?.length.toString() ?? "Unkown",
+                                                        style: .new(
+                                                          fontFamily:
+                                                          "SF-Pro-Rounded",
+                                                          color: Color.fromARGB(
+                                                            100,
+                                                            255,
+                                                            255,
+                                                            255,
+                                                          ),
+                                                          fontWeight: .bold,
+                                                          fontSize: 36,
+                                                        ),
+                                                      ),
                                                     ),
-                                                    fontWeight: .bold,
-                                                    fontSize: 36,
-                                                  ),
+                                                    Text(
+                                                      "Remain",
+                                                      style: .new(
+                                                        fontFamily:
+                                                        "SF-Pro-Rounded",
+                                                        color: Color.fromARGB(
+                                                          100,
+                                                          255,
+                                                          255,
+                                                          255,
+                                                        ),
+                                                        fontWeight: .bold,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  height: 178,
+                                  decoration: BoxDecoration(
+                                    borderRadius: .all(.circular(32)),
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondaryContainer,
+                                  ),
+                                  padding: .fromLTRB(12, 12, 12, 15),
+                                  child: Column(
+                                    children: [
+                                      Column(
+                                        mainAxisAlignment: .spaceBetween,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: .spaceBetween,
+                                            children: [
                                               Text(
-                                                "Remain",
+                                                "Members",
                                                 style: .new(
-                                                  fontFamily: "SF-Pro-Rounded",
-                                                  color: Color.fromARGB(
-                                                    100,
-                                                    255,
-                                                    255,
-                                                    255,
-                                                  ),
-                                                  fontWeight: .bold,
-                                                  fontSize: 12,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                                  fontWeight: .w500,
                                                 ),
+                                              ),
+                                              Icon(
+                                                Icons.arrow_forward_ios_rounded,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                                size: 16,
                                               ),
                                             ],
                                           ),
+                                          ExclusionFilter(
+                                            child: Divider(
+                                              height: 1,
+                                              thickness: 0.5,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .secondaryContainer,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Expanded(
+                                        child: Center(
+                                          child: ProfileStackCube(
+                                            children: [
+                                              Image.asset(
+                                                "assets/images/placeholder_narcissist_2.png",
+                                              ),
+                                              Image.asset(
+                                                "assets/images/placeholder_narcissist_2.png",
+                                              ),
+                                              Image.asset(
+                                                "assets/images/placeholder_narcissist_3.png",
+                                              ),
+                                              Image.asset(
+                                                "assets/images/placeholder_narcissist_4.png",
+                                              ),
+                                              Image.asset(
+                                                "assets/images/logo.png",
+                                              ),
+                                              Image.asset(
+                                                "assets/images/logo.png",
+                                              ),
+                                              Image.asset(
+                                                "assets/images/logo.png",
+                                              ),
+                                              Image.asset(
+                                                "assets/images/logo.png",
+                                              ),
+                                              Image.asset(
+                                                "assets/images/logo.png",
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        "00 Members",
+                                        style: .new(
+                                          fontWeight: .w500,
+                                          fontSize: 13,
                                         ),
                                       ),
                                     ],
@@ -245,127 +442,20 @@ class ProjectDetailState extends State<ProjectDetail> {
                                 ),
                               ],
                             ),
-                          ),
-                          Container(
-                            height: 178,
-                            decoration: BoxDecoration(
-                              borderRadius: .all(.circular(32)),
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .secondaryContainer,
+                            InSyncList(
+                              padding: .zero,
+                              shrinkWrap: true,
+                              physics: NeverScrollableScrollPhysics(),
+                              items: snapshot.data!.map((ticket) {
+                                return InSyncListItem(title: ticket.title);
+                              }).toList(),
                             ),
-                            padding: .fromLTRB(12, 12, 12, 15),
-                            child: Column(
-                              children: [
-                                Column(
-                                  mainAxisAlignment: .spaceBetween,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: .spaceBetween,
-                                      children: [
-                                        Text(
-                                          "Members",
-                                          style: .new(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                            fontWeight: .w500,
-                                          ),
-                                        ),
-                                        Icon(
-                                          Icons.arrow_forward_ios_rounded,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                          size: 16,
-                                        ),
-                                      ],
-                                    ),
-                                    ExclusionFilter(
-                                      child: Divider(
-                                        height: 1,
-                                        thickness: 0.5,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .secondaryContainer,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Expanded(
-                                    child: Center(
-                                      child: ProfileStackCube(
-                                        children: [
-                                          Image.asset(
-                                            "assets/images/placeholder_narcissist_2.png",
-                                          ),
-                                          Image.asset(
-                                            "assets/images/placeholder_narcissist_2.png",
-                                          ),
-                                          Image.asset(
-                                            "assets/images/placeholder_narcissist_3.png",
-                                          ),
-                                          Image.asset(
-                                            "assets/images/placeholder_narcissist_4.png",
-                                          ),
-                                          Image.asset("assets/images/logo.png"),
-                                          Image.asset("assets/images/logo.png"),
-                                          Image.asset("assets/images/logo.png"),
-                                          Image.asset("assets/images/logo.png"),
-                                          Image.asset("assets/images/logo.png"),
-                                        ],
-                                      ),
-                                    )
-                                ),
-                                Text("XXX Members",
-                                    style: .new(fontWeight: .w500, fontSize: 13),
-                                )
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      FutureBuilder(
-                        future: service.getUnconfirmedTickets(
-                          widget.project.projId,
+                          ],
                         ),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState == .waiting) {
-                            return InSyncLogoSpinner();
-                          } else {
-                            if (snapshot.hasError) {
-                              // return Text(snapshot.error.toString());
-                              if (kDebugMode) {
-                                print(snapshot.error.toString());
-                              }
-                              return Container(
-                                padding: .directional(top: 30),
-                                child: EmptyFallback(
-                                  child: Text(
-                                    snapshot.error.toString(),
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.grey.withAlpha(150),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            } else {
-                              return InSyncList(
-                                padding: .zero,
-                                shrinkWrap: true,
-                                items: snapshot.data?.map((ticket) {
-                                  return InSyncListItem(title: ticket.title);
-                                }).toList(),
-                              );
-                            }
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

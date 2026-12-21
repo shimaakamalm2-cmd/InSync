@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/model/user.dart';
@@ -11,9 +12,12 @@ class TicketService {
   //helper that points to the tickets subcollection of a project
   //organizations/{orgId}/projects/{projId}/tickets
   CollectionReference<Map<String, dynamic>> _ticketsRef(
+    String orgId,
     String projId,
   ) {
     return _db
+        .collection('organizations')
+        .doc(orgId)
         .collection('projects')
         .doc(projId)
         .collection('tickets');
@@ -30,6 +34,8 @@ class TicketService {
     Map<String, UserModel> usersCache,
   ) async {
     final data = doc.data()!;
+
+    if (kDebugMode) print(doc.data());
 
     final assignedBy = await _getUser(data['assignedBy'], usersCache);
 
@@ -91,7 +97,7 @@ class TicketService {
     isConfirmed, { // false when the ai makes it , true when a person makes it
     String? meetingId,
   }) async {
-    final ticketRef = _ticketsRef(orgId).doc(); // auto ID of ticket
+    final ticketRef = _ticketsRef(orgId, projId).doc(); // auto ID of ticket
     final now = DateTime.now();
 
     await ticketRef.set(
@@ -181,8 +187,8 @@ class TicketService {
 
   //---------------
   //gets all the tickets of one project (confirmed and unconfirmed)
-  Future<List<Ticket>> getProjectTickets(String projId) async {
-    final ticketsRef = _ticketsRef(projId);
+  Future<List<Ticket>> getProjectTickets(String orgId, String projId) async {
+    final ticketsRef = _ticketsRef(orgId, projId);
     final result = await ticketsRef.get();
 
     final project = await _getProject(ticketsRef.parent!);
@@ -198,9 +204,10 @@ class TicketService {
   //---------------
   //gets the tickets the ai made that nobody confirmed yet
   Future<List<Ticket>> getUnconfirmedTickets(
+    String orgId,
     String projId,
   ) async {
-    final ticketsRef = _ticketsRef(projId);
+    final ticketsRef = _ticketsRef(orgId, projId);
     final result = await ticketsRef
         .where('isConfirmed', isEqualTo: false)
         .get();
@@ -224,6 +231,7 @@ class TicketService {
     String status,
   ) async {
     await _ticketsRef(
+      orgId,
       projId,
     ).doc(ticketId).update({'status': status, 'lastUpdated': Timestamp.now()});
 
@@ -241,7 +249,7 @@ class TicketService {
     Priority priority,
     DateTime? dueDate,
   ) async {
-    await _ticketsRef(projId).doc(ticketId).update({
+    await _ticketsRef(orgId, projId).doc(ticketId).update({
       'title': title,
       'description': description,
       'priority': priority.name,
@@ -258,7 +266,7 @@ class TicketService {
     String ticketId,
     List<String> assignedTo,
   ) async {
-    await _ticketsRef(projId).doc(ticketId).update({
+    await _ticketsRef(orgId, projId).doc(ticketId).update({
       'assignedToIds': assignedTo,
       'lastUpdated': Timestamp.now(),
     });
@@ -272,7 +280,7 @@ class TicketService {
     String ticketId,
     bool isConfirmed,
   ) async {
-    await _ticketsRef(projId).doc(ticketId).update({
+    await _ticketsRef(orgId, projId).doc(ticketId).update({
       'isConfirmed': isConfirmed,
       'lastUpdated': Timestamp.now(),
     });
@@ -285,7 +293,7 @@ class TicketService {
     String projId,
     String ticketId,
   ) async {
-    await _ticketsRef(projId).doc(ticketId).delete();
+    await _ticketsRef(orgId, projId).doc(ticketId).delete();
 
     await _projectService.recalculateProgression(orgId, projId);
   }
