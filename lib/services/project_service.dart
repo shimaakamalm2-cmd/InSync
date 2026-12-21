@@ -58,7 +58,6 @@ class ProjectService {
       'orgId': orgId,
       'depId': depId,
       'createdBy': createdBy,
-      'memberIds': <String>[],
     });
 
     projectsChanged.value++;
@@ -81,28 +80,28 @@ class ProjectService {
   }
 
   //---------------
-  //gets the projects depending on the user role
-  //admin -> all org projects , dep head -> his dep projects , employee -> projects he is a member in
+  // Admins see all organization projects. Other users see their department's projects.
   Future<List<Project>> getProjectsForUser(UserModel user) async {
-    Query<Map<String, dynamic>> query = _projectsRef(user.orgId);
-
-    switch (user.role) {
-      case UserRole.orgAdmin:
-        break; // no filter , gets everything
-      case UserRole.depHead:
-        query = query.where('depId', isEqualTo: user.depId);
-        break;
-      case UserRole.employee:
-        query = query.where('memberIds', arrayContains: user.id);
-        break;
+    final projects = _projectsRef(user.orgId);
+    if (user.role == UserRole.orgAdmin) {
+      final result = await projects.get();
+      return result.docs
+          .map((doc) => Project.fromMap(doc.data(), doc.id))
+          .toList();
     }
 
-    final result = await query.get();
+    final depId = user.depId;
+    if (depId == null || depId.isEmpty) return [];
 
-    //converting each doc into a model using the fromMap
-    return result.docs
-        .map((doc) => Project.fromMap(doc.data(), doc.id))
-        .toList();
+    final results = await Future.wait([
+      projects.where('depId', isEqualTo: depId).get(),
+      projects.where('depId', arrayContains: depId).get(),
+    ]);
+    final byId = {
+      for (final result in results)
+        for (final doc in result.docs) doc.id: Project.fromMap(doc.data(), doc.id),
+    };
+    return byId.values.toList();
   }
 
   //---------------

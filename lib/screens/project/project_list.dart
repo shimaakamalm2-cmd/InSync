@@ -2,6 +2,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
+import 'package:insync/model/user.dart';
 import 'package:insync/screens/fallbacks/empty_fallback.dart';
 import 'package:insync/screens/project/project_itemBuilder.dart';
 import 'package:insync/services/project_service.dart';
@@ -51,8 +52,10 @@ class _MyProjectsScreenState extends State<MyProjectsScreen> {
           .doc(uid)
           .get();
 
-      final orgId = user.get('orgId');
-      final result = await _projectService.getAllProjects(orgId);
+      final data = user.data();
+      if (data == null) throw StateError('User profile not found.');
+      final profile = UserModel.fromMap(data, uid);
+      final result = await _projectService.getProjectsForUser(profile);
 
       if (!mounted) return;
 

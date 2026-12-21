@@ -55,6 +55,7 @@ class TicketDetailPageState extends State<TicketDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final dueDate = widget.ticket.dueDate;
     computeDisplayBorderRadius();
 
     return Container(
@@ -148,7 +149,16 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                         InSyncListItem(
                           boldTitle: true,
                           title: "Due Date",
-                          trailingAccessory: Text(DateFormat.yMMMEd().format(widget.ticket.dueDate?? DateTime.now()), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: .w600, fontSize: 13))
+                          trailingAccessory: Text(
+                            dueDate == null
+                                ? 'No due date'
+                                : DateFormat.yMMMEd().format(dueDate),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              fontWeight: .w600,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                         InSyncListItem(
                             boldTitle: true,
