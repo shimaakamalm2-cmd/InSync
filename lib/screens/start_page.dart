@@ -5,6 +5,7 @@ import 'package:insync/screens/my_ticket_screen.dart';
 import 'package:insync/screens/project/project_creation.dart';
 import 'package:insync/widgets/common/bottom_nav_bar.dart';
 import 'package:insync/screens/project/project_list.dart';
+import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:quick_actions/quick_actions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,6 +29,10 @@ class StartPage extends StatefulWidget {
 }
 
 class _StartPageState extends State<StartPage> {
+
+  final _navigatorKeys = List.generate(3,
+        (_) => GlobalKey<NavigatorState>(),
+  );
 
   @override
   void initState() {
@@ -76,8 +81,22 @@ class _StartPageState extends State<StartPage> {
       ),
     ]);
 
+    void openCreateProject() {
+      showAdaptiveModalSheet(context, (_) => ProjectCreationSheet());
+    }
+
     return Scaffold(
       extendBody: true,
+      //the liquid glass tab bar (ios 26+) has its own "+" menu ,
+      //the fallback NavigationBar (android) does not , so the projects tab gets a button
+      floatingActionButton:
+          !NativeLiquidGlassUtils.supportsLiquidGlass && _selectedIndex == 2
+          ? FloatingActionButton(
+              onPressed: openCreateProject,
+              tooltip: 'Create Project',
+              child: const Icon(Icons.add),
+            )
+          : null,
       // TODO: Resolve Navigator issue
       // body: Navigator(
       //   pages: [
@@ -91,18 +110,32 @@ class _StartPageState extends State<StartPage> {
       //     });
       //   },
       // ),
-      body: widget.tabs[_selectedIndex],
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: List.generate(3, (index) {
+          return NavigatorPopHandler(
+            enabled: index == _selectedIndex,
+            onPopWithResult: (result) {
+              _navigatorKeys[index].currentState?.pop(result);
+            },
+            child: Navigator(
+              key: _navigatorKeys[index],
+              onGenerateRoute: (settings) {
+                return MaterialPageRoute(
+                  settings: settings,
+                  builder: (_) => widget.tabs[index],
+                );
+              },
+            ),
+          );
+        }),
+      ),
       bottomNavigationBar: AppNavBar(selectedIndex: _selectedIndex, onTabChange: (index) {
         setState(() {
           _selectedIndex = index;
         });
       },
-      onCreateProject: () {
-        showAdaptiveModalSheet(
-          context,
-          (_) => ProjectCreationSheet(),
-    );
-  },
+      onCreateProject: openCreateProject,
       ),
     );
   }

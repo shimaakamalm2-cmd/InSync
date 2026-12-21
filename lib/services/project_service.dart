@@ -135,7 +135,7 @@ class ProjectService {
     await _projectsRef(orgId).doc(projId).update({'projectSummary': summary});
   }
 
-  Future<Project?> getProjectById(String orgId,String projId) async {
+  Future<Project?> getProjectById(String orgId, String projId) async {
     final docSnapshot = await _projectsRef(orgId).doc(projId).get();
 
     if (!docSnapshot.exists) return null;

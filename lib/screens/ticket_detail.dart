@@ -77,8 +77,9 @@ class TicketDetailPageState extends State<TicketDetailPage> {
           PreferredSize(
             preferredSize: .fromHeight(70),
             child: Container(
-              padding: .directional(start: 15, end: 15),
+              padding: .symmetric(horizontal: 15),
               child: AppBar(
+                systemOverlayStyle: MediaQuery.of(context).platformBrightness == .light ? .dark : .light,
                 automaticallyImplyLeading: NativeLiquidGlassUtils.supportsLiquidGlass ? false : true,
                 centerTitle: false,
                 toolbarHeight: 65,

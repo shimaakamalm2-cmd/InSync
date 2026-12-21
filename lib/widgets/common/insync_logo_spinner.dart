@@ -3,7 +3,9 @@ import 'package:flutter_svg/svg.dart';
 
 class InSyncLogoSpinner extends StatefulWidget {
 
-  const InSyncLogoSpinner({super.key});
+  final Color? color;
+
+  const InSyncLogoSpinner({super.key, this.color});
 
   @override
   State<StatefulWidget> createState() => _InSyncLogoSpinnerState();
@@ -34,7 +36,7 @@ class _InSyncLogoSpinnerState extends State<InSyncLogoSpinner> with SingleTicker
     return Center(
       child: RotationTransition(
         turns: _turns,
-        child: SvgPicture.asset("assets/images/logo_mono.svg", width: 50, height: 50, colorFilter: .mode(Colors.grey.withAlpha(150), .srcIn), ),
+        child: SvgPicture.asset("assets/images/logo_mono.svg", width: 50, height: 50, colorFilter: .mode(widget.color ?? Colors.grey.withAlpha(150), .srcIn), ),
       ),
     );
   }

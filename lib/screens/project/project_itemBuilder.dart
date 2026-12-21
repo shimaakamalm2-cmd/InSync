@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
+import 'package:insync/screens/project/project_detail.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 
 class ProjectListItemBuilder {
+
   static List<InSyncListItem> build(
     BuildContext context,
     List<Project> projects,
@@ -11,10 +13,12 @@ class ProjectListItemBuilder {
       return InSyncListItem(
         title: project.name,
         subtext: project.description,
-        // trailingAccessory: ListChevronAccessory(),
-        trailingAccessory: Container(
-          width: 2,
-        ),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => ProjectDetail(project: project,))
+          );
+        },
+        trailingAccessory: ListChevronAccessory(),
         spacing: 12,
         leadingAccessory: Container(
           padding: const EdgeInsets.all(2),

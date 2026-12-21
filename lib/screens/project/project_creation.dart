@@ -52,14 +52,7 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
             automaticallyImplyLeading: false,
             title: Padding(
               padding: .only(bottom: 2),
-              child: LiquidGlassContainer(
-                config: .new(
-                  effect: .regular,
-                  shape: .custom,
-                  backgroundColor: Colors.transparent,
-                  customPath: [.close()],
-                  customPathSize: Size(10, 10),
-                ),
+              child: GlassFriendlyBoundary(
                 child: Text(
                   "Create a Project",
                   style: .new(fontWeight: .bold, fontSize: 23),
@@ -67,16 +60,26 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
               ),
             ),
             actions: [
-              CNButton.icon(
-                icon: CNSymbol("checkmark", size: 18),
-                onPressed: () {
-                  // save the project
-                },
-                config: .new(interaction: true, style: .prominentGlass),
-              ),
+              //sf symbols only render on ios , android gets a material icon button
+              NativeLiquidGlassUtils.supportsLiquidGlass
+                  ? CNButton.icon(
+                      icon: CNSymbol("checkmark", size: 18),
+                      onPressed: () {
+                        // save the project
+                      },
+                      config: .new(interaction: true, style: .prominentGlass),
+                    )
+                  : IconButton.filled(
+                      tooltip: 'Create',
+                      icon: const Icon(Icons.check, color: Colors.white),
+                      onPressed: () {
+                        // save the project
+                      },
+                    ),
               SizedBox(width: 10),
               GlassButton(
                 SFSymbolName: "xmark",
+                fallbackIcon: Icons.close,
                 size: 17,
                 onPressed: () {
                   if (Navigator.canPop(context)) Navigator.of(context).pop();
@@ -224,12 +227,14 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
 class GlassButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final String? SFSymbolName;
+  final IconData? fallbackIcon; // material icon used where sf symbols are not available (android)
   final double size;
 
   const GlassButton({
     super.key,
     this.onPressed,
     this.SFSymbolName,
+    this.fallbackIcon,
     this.size = 16,
   });
 
@@ -240,10 +245,9 @@ class GlassButton extends StatelessWidget {
             icon: CNSymbol(SFSymbolName ?? "square.dashed", size: size),
             onPressed: onPressed,
           )
-        : FilledButton.icon(
+        : IconButton.filledTonal(
             onPressed: onPressed,
-            label: Text("Dismiss"),
-            icon: Icon(Icons.add),
+            icon: Icon(fallbackIcon ?? Icons.close),
           );
   }
 }

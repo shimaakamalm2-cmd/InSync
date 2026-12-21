@@ -148,6 +148,18 @@ class ExclusionFilter extends Widget {
   }
 }
 
+class OverlayFilter extends Widget {
+
+  final Widget? child;
+
+  const OverlayFilter({super.key, required this.child});
+
+  @override
+  Element createElement() {
+    return BackdropFilter(blendMode: .overlay, filterConfig: .blur(bounded: true),child: child).createElement();
+  }
+}
+
 class ColorDodgeFilter extends Widget {
 
   final Widget? child;

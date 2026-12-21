@@ -10,7 +10,7 @@ class DashedCircle extends StatefulWidget{
   const DashedCircle({super.key, this.onPicked});
 
   @override
-  State<StatefulWidget> createState() => _DashedCircleState();
+  State<DashedCircle> createState() => _DashedCircleState();
 }
 
 class _DashedCircleState extends State<DashedCircle> {
@@ -18,7 +18,7 @@ class _DashedCircleState extends State<DashedCircle> {
 
   Future<void> _pickImage() async {
     final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     final file = File(picked.path);
     setState(() {
       _projectImage = file;
