@@ -75,11 +75,21 @@ class MembersScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   InSyncList(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     padding: EdgeInsets.zero,
-                    items: AllMembersContainer.build(context, usersSample),
+                    items: AllMembersContainer.build(
+                      context,
+                      usersSample,
+                      onUserTap: (user) {
+                        showAdaptiveModalSheet(
+                          context,
+                          (context) => MemberPreviewSheet(user: user),
+                        );
+                      },
+                      ),
                   ),
                 ],
               ),
