@@ -1,32 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:insync/colors.dart';
 import 'package:insync/model/user.dart';
+import 'package:insync/widgets/common/checkbox.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 
 class AllMembersContainer {
   static List<InSyncListItem> build(
-    BuildContext context,
-    List<UserModel> users,
-  ) {
-    return users.map((user) {
-      return InSyncListItem(
-        title: user.name,
-        subtext: user.email,
-        // trailingAccessory: ListChevronAccessory(),
-        trailingAccessory: Container(
-          width: 10,
-        ),
-        spacing: 10,
-        leadingAccessory: Container(
-          padding: const EdgeInsets.all(2),
-          child: Image.asset(
-            "assets/images/logo.png",
-            width: 46,
-            height: 46,
-          ),
-        ),
-      );
-    }).toList();
-  }
+  BuildContext context,
+  List<UserModel> users, {
+  bool showTrailingAccessory = false,
+  Set<String> selectedIds = const {},
+  ValueChanged<String>? onToggle,
+}) {
+  return users.map((user) {
+    return InSyncListItem(
+      title: user.name,
+      subtext: user.email,
+      spacing: 10,
+      onTap: showTrailingAccessory ? () => onToggle?.call(user.id) : null,
+      trailingAccessory: showTrailingAccessory
+          ? InSyncCheckbox(
+              color: InSyncColors.primary,
+              value: selectedIds.contains(user.id),
+              onChanged: (_) => onToggle?.call(user.id),
+            )
+          : null,
+      leadingAccessory: Container(
+        padding: const EdgeInsets.all(2),
+        child: Image.asset("assets/images/logo.png", width: 46, height: 46),
+      ),
+    );
+  }).toList();
+}
 }
 
 List<UserModel> usersSample = [
