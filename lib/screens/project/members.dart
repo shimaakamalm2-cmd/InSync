@@ -3,6 +3,7 @@ import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/screens/project/add_member.dart';
 import 'package:insync/screens/project/all_members.dart';
+import 'package:insync/screens/project/member_preview.dart';
 import 'package:insync/screens/project/top_contributors.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/modal.dart';
@@ -75,11 +76,21 @@ class MembersScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   InSyncList(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     padding: EdgeInsets.zero,
-                    items: AllMembersContainer.build(context, usersSample),
+                    items: AllMembersContainer.build(
+                      context,
+                      usersSample,
+                      onUserTap: (user) {
+                        showAdaptiveModalSheet(
+                          context,
+                          (context) => MemberPreviewSheet(user: user),
+                        );
+                      },
+                      ),
                   ),
                 ],
               ),

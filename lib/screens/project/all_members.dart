@@ -11,13 +11,14 @@ class AllMembersContainer {
   bool showTrailingAccessory = false,
   Set<String> selectedIds = const {},
   ValueChanged<String>? onToggle,
+  ValueChanged<UserModel>? onUserTap,
 }) {
   return users.map((user) {
     return InSyncListItem(
       title: user.name,
       subtext: user.email,
       spacing: 10,
-      onTap: showTrailingAccessory ? () => onToggle?.call(user.id) : null,
+      onTap: showTrailingAccessory ? () => onToggle?.call(user.id) :  () => onUserTap?.call(user),
       trailingAccessory: showTrailingAccessory
           ? InSyncCheckbox(
               color: InSyncColors.primary,
