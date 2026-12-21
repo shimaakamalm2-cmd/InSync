@@ -4,7 +4,7 @@ import 'package:insync/screens/auth-screens/sign_up_screen.dart';
 import 'package:insync/widgets/auth_widgets/auth_components.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 
-import '../../colors.dart';
+import '../../theme/colors.dart';
 import '../../widgets/common/button.dart';
 import '../../widgets/common/text_field.dart';
 

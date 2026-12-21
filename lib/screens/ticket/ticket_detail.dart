@@ -1,7 +1,7 @@
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:insync/colors.dart';
+import 'package:insync/theme/colors.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/widgets/profile_stack.dart';
@@ -55,6 +55,7 @@ class TicketDetailPageState extends State<TicketDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final dueDate = widget.ticket.dueDate;
     computeDisplayBorderRadius();
 
     return Container(
@@ -148,7 +149,16 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                         InSyncListItem(
                           boldTitle: true,
                           title: "Due Date",
-                          trailingAccessory: Text(DateFormat.yMMMEd().format(widget.ticket.dueDate?? DateTime.now()), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: .w600, fontSize: 13))
+                          trailingAccessory: Text(
+                            dueDate == null
+                                ? 'No due date'
+                                : DateFormat.yMMMEd().format(dueDate),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              fontWeight: .w600,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                         InSyncListItem(
                             boldTitle: true,

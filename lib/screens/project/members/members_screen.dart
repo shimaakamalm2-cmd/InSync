@@ -1,10 +1,10 @@
 import 'package:cupertino_native_better/components/popup_menu_button.dart';
 import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:flutter/material.dart';
-import 'package:insync/screens/project/add_member.dart';
-import 'package:insync/screens/project/all_members.dart';
-import 'package:insync/screens/project/member_preview.dart';
-import 'package:insync/screens/project/top_contributors.dart';
+import 'package:insync/screens/project/members/add_member.dart';
+import 'package:insync/screens/project/members/all_members.dart';
+import 'package:insync/screens/project/members/member_preview.dart';
+import 'package:insync/screens/project/members/top_contributors.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/modal.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';

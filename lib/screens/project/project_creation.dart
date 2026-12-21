@@ -4,11 +4,11 @@ import 'package:cupertino_native_better/cupertino_native.dart' hide LiquidGlassC
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:insync/colors.dart';
+import 'package:insync/theme/colors.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/screens/project/dashed_circle.dart';
-import 'package:insync/screens/project/members.dart';
+import 'package:insync/screens/project/members/members_screen.dart';
 import 'package:insync/services/project_service.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/text_field.dart';

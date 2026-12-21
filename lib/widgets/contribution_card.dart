@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../colors.dart';
+import 'package:insync/theme/colors.dart';
 
 class ContributionCard extends StatefulWidget {
 
