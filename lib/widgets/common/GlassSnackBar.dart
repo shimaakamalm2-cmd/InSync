@@ -2,7 +2,7 @@ import 'package:cupertino_native_better/style/glass_effect.dart';
 import 'package:flutter/material.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
-import '../../colors.dart';
+import '../../theme/colors.dart';
 
 class GlassSnackBar extends SnackBar {
 

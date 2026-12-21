@@ -13,7 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
 
-import '../../colors.dart';
+import '../../theme/colors.dart';
 import '../../widgets/common/checkbox.dart';
 import 'invite_sheet.dart';
 

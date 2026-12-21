@@ -4,7 +4,7 @@ import 'package:cupertino_native_better/cupertino_native.dart'
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/user.dart';
-import 'package:insync/screens/project/all_members.dart';
+import 'package:insync/screens/project/members/all_members.dart';
 import 'package:insync/services/user_service.dart';
 import 'package:insync/widgets/common/button.dart';
 import 'package:insync/widgets/common/insync_list.dart';

@@ -3,7 +3,7 @@ import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:inspire_blur/inspire_blur.dart';
-import 'package:insync/colors.dart';
+import 'package:insync/theme/colors.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
 /// Shared building blocks for the onboarding / auth flow (Figma "Pages":

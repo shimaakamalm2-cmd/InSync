@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:m3e_core/m3e_core.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
-import '../../colors.dart';
+import '../../theme/colors.dart';
 
 enum ActionButtonStyle { primary, secondary }
 enum ActionButtonSize { normal, expanded }

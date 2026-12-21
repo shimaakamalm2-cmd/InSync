@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:insync/colors.dart';
+import 'package:insync/theme/colors.dart';
 
 final String _defaultPlaceHolderText = "Nothing to show";
 final int _defaultAlpha = 150;
