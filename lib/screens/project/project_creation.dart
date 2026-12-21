@@ -30,6 +30,14 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
   bool _isSaving = false;
 
   @override
+    void initState() {
+      super.initState();
+      _nameController.addListener(() {
+        setState(() {});
+      });
+    }
+
+  @override
   void dispose() {
 
     _nameController.dispose();
@@ -143,6 +151,7 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                   ? CNButton.icon(
                       icon: CNSymbol("checkmark", size: 18),
                       onPressed: _saveProject,
+                      enabled: _nameController.text.isNotEmpty,
                       config: .new(interaction: true, style: .prominentGlass),
                     )
                   : IconButton.filled(
