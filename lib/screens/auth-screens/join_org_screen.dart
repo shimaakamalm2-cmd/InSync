@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:insync/colors.dart';
+import 'package:insync/theme/colors.dart';
 import 'package:insync/screens/auth-screens/create_org_screen.dart';
 import 'package:insync/screens/auth-screens/sign_up_screen.dart';
 import 'package:insync/widgets/auth_widgets/auth_components.dart';

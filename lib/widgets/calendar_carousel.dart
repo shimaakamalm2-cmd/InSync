@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:insync/utils.dart';
 import 'package:intl/intl.dart';
 
-import '../colors.dart';
+import '../theme/colors.dart';
 
 const double _calendarPiecePadding = 8;
 

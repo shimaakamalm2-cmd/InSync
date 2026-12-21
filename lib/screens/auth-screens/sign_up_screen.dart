@@ -8,7 +8,7 @@ import 'package:insync/widgets/common/text_field.dart';
 import 'package:m3e_core/m3e_core.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
-import '../../colors.dart';
+import '../../theme/colors.dart';
 import '../../widgets/common/button.dart';
 
 class SignUpScreen extends StatefulWidget {

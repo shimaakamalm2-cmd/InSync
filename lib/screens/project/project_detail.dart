@@ -5,7 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:insync/colors.dart';
+import 'package:insync/theme/colors.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/services/user_service.dart';
