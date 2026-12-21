@@ -54,7 +54,7 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
     });
   }
 
-  //TODO : at the chekcmark add the selected to the proj
+  //TODO : at the  add the selected to the proj
   void _addSelected() {
     final selected = members.where((u) => selectedIds.contains(u.id)).toList();
     Navigator.of(context).pop(selected);
