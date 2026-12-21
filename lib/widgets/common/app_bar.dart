@@ -1,8 +1,8 @@
 import 'package:cupertino_native_better/cupertino_native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:insync/screens/my_ticket_screen.dart';
-import 'package:insync/screens/ticket_detail.dart';
+import 'package:insync/screens/ticket/my_ticket_screen.dart';
+import 'package:insync/screens/ticket/ticket_detail.dart';
 import 'package:insync/widgets/common/modal.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';

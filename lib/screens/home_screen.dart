@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:insync/screens/my_ticket_screen.dart';
+import 'package:insync/screens/ticket/my_ticket_screen.dart';
 
 import '../widgets/Contribution_card.dart';
 import '../widgets/common/insync_list.dart';

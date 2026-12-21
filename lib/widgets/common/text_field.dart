@@ -57,6 +57,8 @@ class ActionTextField extends StatelessWidget {
         onFieldSubmitted: onSubmit,
         validator: validator,
         cursorColor: InSyncColors.primary,
+        minLines: 20,
+        maxLines: 25,
         style: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
@@ -89,7 +91,7 @@ class ActionTextField extends StatelessWidget {
         },
         child: _textField
       ) : Container(
-        decoration: BoxDecoration(borderRadius: .all(.circular(80)), color: backgroundColor),
+        decoration: BoxDecoration(borderRadius: .all(.circular(40)), color: backgroundColor),
         child: _textField,
       );
     }

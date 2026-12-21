@@ -70,6 +70,7 @@ class _TicketCreationSheetState extends State<TicketCreationSheet> {
             actions: [
               CNButton.icon(
                 icon: CNSymbol("checkmark", size: 18),
+                enabled: false,
                 onPressed: () {
                   // save the project
                 },
@@ -91,10 +92,10 @@ class _TicketCreationSheetState extends State<TicketCreationSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 15),
             children: [
               //const SizedBox(height: 15),
-              Center(
-                child: DashedCircle(
-                  onPicked: (file) => setState(() => _projectImage = file),
-                ),
+              ActionTextField(
+                  hint: "Describe what you want to create or Insert a previous meeting transcript.",
+                  backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+                  glassEffect: false,
               ),
               const SizedBox(height: 8),
               GlassFriendlyBoundary(
