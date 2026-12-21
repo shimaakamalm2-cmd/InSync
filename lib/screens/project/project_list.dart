@@ -50,7 +50,6 @@ class _MyProjectsScreenState extends State<MyProjectsScreen> {
     } catch (e, st) {
       debugPrint('Load projects failed: $e\n$st');
       if (!mounted) return;
-      if (!mounted) return;
 
       setState(() {
         isLoadingProject = false;
