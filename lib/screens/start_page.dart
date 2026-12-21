@@ -3,6 +3,7 @@ import 'package:insync/screens/home_screen.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/screens/my_ticket_screen.dart';
 import 'package:insync/screens/project/project_creation.dart';
+import 'package:insync/screens/project/ticket%20creation.dart';
 import 'package:insync/widgets/common/bottom_nav_bar.dart';
 import 'package:insync/screens/project/project_list.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
@@ -130,12 +131,24 @@ class _StartPageState extends State<StartPage> {
           );
         }),
       ),
-      bottomNavigationBar: AppNavBar(selectedIndex: _selectedIndex, onTabChange: (index) {
-        setState(() {
-          _selectedIndex = index;
-        });
-      },
-      onCreateProject: openCreateProject,
+      bottomNavigationBar: AppNavBar(
+          selectedIndex: _selectedIndex,
+          onTabChange: (index) {
+            if (_selectedIndex == index && Navigator.canPop(context)) {
+              Navigator.pop(context);
+            } else {
+              setState(() {
+                _selectedIndex = index;
+              });
+            }
+          },
+          onCreateProject: openCreateProject,
+          onAddTicket: () {
+            showAdaptiveModalSheet(
+              context,
+                  (_) => TicketCreationSheet(),
+            );
+          }
       ),
     );
   }

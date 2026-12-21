@@ -16,7 +16,12 @@ BoxDecoration _glassPill() => BoxDecoration(
 );
 
 class ActionTextField extends StatelessWidget {
+
+  late final Widget _textField;
+
   final String hint;
+  final Color? backgroundColor;
+  final bool glassEffect;
   final TextEditingController? controller;
   final bool obscureText;
   final TextInputType? keyboardType;
@@ -37,48 +42,55 @@ class ActionTextField extends StatelessWidget {
     this.autofillHints,
     this.validator,
     this.onSubmit,
-  });
+    this.glassEffect = true,
+    this.backgroundColor
+  }) {
+    _textField = Container(
+      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.symmetric(horizontal: 15),
+      child: TextFormField(
+        controller: controller,
+        obscureText: obscureText,
+        keyboardType: keyboardType,
+        textInputAction: textInputAction,
+        autofillHints: autofillHints,
+        onFieldSubmitted: onSubmit,
+        validator: validator,
+        cursorColor: InSyncColors.primary,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          // color: Colors.white,
+        ),
+        decoration: InputDecoration(
+          isCollapsed: true,
+          border: InputBorder.none,
+          hintText: hint,
+          hintStyle: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            // color: Colors.white.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
 
     if (NativeLiquidGlassUtils.supportsLiquidGlass) {
-      return LiquidGlassContainer(
+      return glassEffect ? LiquidGlassContainer(
         // animateChanges: true,
         config: .new(shape: .capsule, interactive: true),
         height: 50,
         onTap: () {
           _focusNode.requestFocus();
         },
-        child: Container(
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: TextFormField(
-            controller: controller,
-            obscureText: obscureText,
-            keyboardType: keyboardType,
-            textInputAction: textInputAction,
-            autofillHints: autofillHints,
-            onFieldSubmitted: onSubmit,
-            validator: validator,
-            cursorColor: InSyncColors.primary,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-            decoration: InputDecoration(
-              isCollapsed: true,
-              border: InputBorder.none,
-              hintText: hint,
-              hintStyle: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withValues(alpha: 0.45),
-              ),
-            ),
-          ),
-        )
+        child: _textField
+      ) : Container(
+        decoration: BoxDecoration(borderRadius: .all(.circular(80)), color: backgroundColor),
+        child: _textField,
       );
     }
 

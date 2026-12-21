@@ -1,10 +1,18 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/user.dart';
 
 class ProjectService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  //bumped every time a project is created , screens that show projects
+  //listen to it to reload (the creation sheet is opened from the nav bar ,
+  //so it has no direct access to the projects list screen)
+  static final ValueNotifier<int> projectsChanged = ValueNotifier(0);
 
   //helper that points to the projects subcollection of an org
   //organizations/{orgId}/projects
@@ -14,14 +22,23 @@ class ProjectService {
 
   //---------------
   //creates a new project inside the org , returns the new project id
+  //image is optional , if given it is uploaded to storage first
   Future<String> createProject(
     String orgId,
     String name,
     String description,
-    String depId, // the department that owns the project
-    String createdBy, // uid of the admin / dep head
-  ) async {
+    String? depId, // the department that owns the project , null for org wide (admin)
+    String createdBy, { // uid of the admin / dep head
+    File? image,
+  }) async {
     final projRef = _projectsRef(orgId).doc(); // auto ID of project
+
+    //upload before writing the doc so a failed upload does not leave
+    //a project without its picture
+    String? imageUrl;
+    if (image != null) {
+      imageUrl = await _uploadProjectImage(orgId, projRef.id, image);
+    }
 
     final project = Project(
       projRef.id,
@@ -30,9 +47,8 @@ class ProjectService {
       '', // summary is empty until the first meeting
       DateTime.now(),
       0, // progression starts at 0
+      imageUrl: imageUrl,
     );
-
-
 
     //extra fields that are not in the model yet are added next to toMap()
     //projId is saved too because Project.fromMap reads it from the map
@@ -45,7 +61,23 @@ class ProjectService {
       'memberIds': <String>[],
     });
 
+    projectsChanged.value++;
     return projRef.id;
+  }
+
+  //uploads the picture to organizations/{orgId}/projects/{projId}/cover
+  //and returns its download url
+  Future<String> _uploadProjectImage(
+    String orgId,
+    String projId,
+    File image,
+  ) async {
+    final ref = FirebaseStorage.instance
+        .ref('organizations/$orgId/projects/$projId/cover');
+    final ext = image.path.split('.').last.toLowerCase();
+    final contentType = 'image/${ext == 'jpg' ? 'jpeg' : ext}';
+    await ref.putFile(image, SettableMetadata(contentType: contentType));
+    return ref.getDownloadURL();
   }
 
   //---------------
