@@ -8,6 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:insync/theme/colors.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/ticket.dart';
+import 'package:insync/screens/project/test_tickets.dart';
 import 'package:insync/services/user_service.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
@@ -141,7 +142,17 @@ class _ProjectDetailState extends State<ProjectDetail> {
                           icon: Icon(Icons.arrow_back_ios_new),
                         ),
 
-                  actions: [],
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              TestTicketsScreen(project: widget.project),
+                        ),
+                      ),
+                      child: const Text('Test tickets'),
+                    ),
+                  ],
 
                   leadingWidth: 45,
                   titleSpacing: 13,
