@@ -1,8 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/components/popup_menu_button.dart';
 import 'package:cupertino_native_better/components/tab_bar.dart';
 import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/services/project_service.dart';
@@ -44,22 +44,45 @@ class _AppNavBarState extends State<AppNavBar> {
     super.initState();
 
     userService.getUserbyId(FirebaseAuth.instance.currentUser!.uid).then((user) {
-      projectService.getAllProjects(user.orgId).then((projects) {
 
-        this.projects = projects;
-        for (var project in projects) {
-          if (kDebugMode) print(project.name);
-          projectEntries.add(CNPopupMenuItem(
-              label: project.name
-          ));
-          setState(() {
-            createTicketEnabled = true;
-          });
-        }
-      }).onError((error, stackTrace) {
-        print(error);
-        print(stackTrace);
+      projectService.getProjectsListener(user.orgId).then((stream) {
+        stream.listen((event) {
+          
+          for (var document in event.docChanges) {
+
+            DocumentSnapshot<Map<String, dynamic>> data = document.doc;
+
+            if (document.type == .added) {
+
+              projects.add(Project.fromMap(data.data()!, data.id));
+              projectEntries.add(
+                CNPopupMenuItem(label: document.doc.get('name')),
+              );
+            } else if (document.type == .removed) {
+              projectEntries.removeWhere((item) => item.label == document.doc.get('name'));
+              projects.removeWhere((project) => project.projId == document.doc.id);
+            }
+          }
+          setState(() {});
+        });
       });
+
+      // projectService.getAllProjects(user.orgId).then((projects) {
+      //
+      //   this.projects = projects;
+      //   for (var project in projects) {
+      //     if (kDebugMode) print(project.name);
+      //     projectEntries.add(CNPopupMenuItem(
+      //         label: project.name
+      //     ));
+      //     setState(() {
+      //       createTicketEnabled = true;
+      //     });
+      //   }
+      // }).onError((error, stackTrace) {
+      //   print(error);
+      //   print(stackTrace);
+      // });
     });
   }
 

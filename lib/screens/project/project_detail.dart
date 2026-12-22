@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/theme/colors.dart';
 import 'package:insync/model/meeting.dart';
 import 'package:insync/model/project.dart';
@@ -258,6 +259,9 @@ class _ProjectDetailState extends State<ProjectDetail> {
                         icon: const Icon(Icons.add_task_rounded),
                         onPressed: _openTicketCreation,
                       ),
+                    GlassButton(
+                      SFSymbolName: "pencil",
+                    ),
                   ],
 
                   leadingWidth: 45,
