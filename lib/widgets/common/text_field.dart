@@ -31,6 +31,7 @@ class ActionTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final int? minlines;
   final int? maxlines;
+  final Color? placeholderColor;
 
   final FocusNode _focusNode = FocusNode();
 
@@ -47,7 +48,8 @@ class ActionTextField extends StatelessWidget {
     this.glassEffect = true,
     this.backgroundColor,
     this.minlines,
-    this.maxlines
+    this.maxlines = 1,
+    this.placeholderColor
   }) {
     _textField = Container(
       alignment: Alignment.centerLeft,
@@ -75,6 +77,7 @@ class ActionTextField extends StatelessWidget {
           hintStyle: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
+            color: placeholderColor
             // color: Colors.white.withValues(alpha: 0.45),
           ),
         ),

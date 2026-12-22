@@ -73,6 +73,7 @@ class _JoinOrgScreenState extends State<JoinOrgScreen> {
             ActionTextField(
               hint: 'XXXX-XXXX-XXXX-XXXX',
               controller: _code,
+              placeholderColor: Colors.white.withAlpha(150),
               textInputAction: TextInputAction.next,
               onSubmit: (_) => _next(),
               validator: (value) {

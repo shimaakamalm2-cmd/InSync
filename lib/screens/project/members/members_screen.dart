@@ -144,25 +144,55 @@ class _MembersScreenState extends State<MembersScreen> {
                     ),
                   );
                 }
-
                 return const SizedBox.shrink();
               },
             ),
           ),
           Scaffold(
             backgroundColor: Colors.transparent,
-            appBar: AppBar(
-              centerTitle: false,
-              backgroundColor: Colors.transparent,
-              title: Text(
-                "Members",
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              actions: [
-                _EditMembersMenu(onAddMember: _openAddMembers),
-                const SizedBox(width: 15),
-              ],
+            appBar: PreferredSize(
+              preferredSize: .fromHeight(70),
+              child: Container(
+                padding: .symmetric(horizontal: 15),
+
+                child: AppBar(
+                  centerTitle: false,
+                  backgroundColor: Colors.transparent,
+                  systemOverlayStyle: MediaQuery.of(context).platformBrightness == .light ? .dark : .light,
+                  automaticallyImplyLeading: NativeLiquidGlassUtils.supportsLiquidGlass ? false : true,
+                  toolbarHeight: 65,
+
+                  leadingWidth: 45,
+                  titleSpacing: 13,
+
+                  title: Text(
+                    "Members",
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  leading: NativeLiquidGlassUtils.supportsLiquidGlass
+                      ? LiquidGlassButton.icon(
+                    onPressed: () {
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      }
+                    },
+                    icon: NativeLiquidGlassIcon.sfSymbol("chevron.left"),
+                  )
+                      : IconButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: Icon(Icons.arrow_back_ios_new),
+                  ),
+                  actions: [
+                    _EditMembersMenu(onAddMember: _openAddMembers),
+                  ],
+                ),
+              )
             ),
             body: RefreshIndicator(
               onRefresh: _reload,
@@ -191,45 +221,48 @@ class _MembersScreenState extends State<MembersScreen> {
 
                   return SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TopContributors(users: members),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          child: Text(
-                            "All Members",
-                            style: .new(
-                              fontWeight: .bold,
-                              fontSize: 14,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                    child: Container(
+                      padding: .symmetric(horizontal: 15),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TopContributors(users: members),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            child: Text(
+                              "All Members",
+                              style: .new(
+                                fontWeight: .bold,
+                                fontSize: 14,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
-                        ),
-                        InSyncList(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          items: AllMembersContainer.build(
-                            context,
-                            members,
-                            onUserTap: (user) {
-                              showAdaptiveModalSheet(
-                                context,
-                                (context) => MemberPreviewSheet(
-                                  user: user,
-                                  onRemove: () => _removeMember(user),
-                                ),
-                              );
-                            },
+                          InSyncList(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: EdgeInsets.zero,
+                            items: AllMembersContainer.build(
+                              context,
+                              members,
+                              onUserTap: (user) {
+                                showAdaptiveModalSheet(
+                                  context,
+                                  (context) => MemberPreviewSheet(
+                                    user: user,
+                                    onRemove: () => _removeMember(user),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -251,26 +284,16 @@ class _ScrollableFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: SizedBox(
-          height: constraints.maxHeight,
-          child: EmptyFallback(
-            spacing: 15,
-            icon: Icon(icon, size: 70),
-            child: Text(
-              text,
-              textAlign: .center,
-              style: TextStyle(
-                color: Colors.grey.withAlpha(150),
-                fontWeight: .bold,
-                fontSize: 16,
-              ),
-            ),
-          ),
+    return ConstrainedBox(
+        constraints: .tightFor(width: .infinity, height: MediaQuery.of(context).size.height / 1.5),
+        child: Column(
+          spacing: 10,
+          mainAxisAlignment: .center,
+          children: [
+            Icon(icon, size: 76, color: Colors.white,),
+            Text(text, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white), textAlign: .center,)
+          ],
         ),
-      ),
     );
   }
 }
@@ -293,9 +316,9 @@ class _EditMembersMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     if (NativeLiquidGlassUtils.supportsLiquidGlass) {
       return CNPopupMenuButton.icon(
-        size: 40,
-        buttonStyle: .clearGlass,
-        buttonIcon: CNSymbol('pencil', size: 13),
+        size: 43,
+        // buttonStyle: .clearGlass,
+        buttonIcon: CNSymbol('pencil', size: 16),
         items: [for (final label in _items) CNPopupMenuItem(label: label)],
         onSelected: (index) => _onSelected(_items[index]),
       );

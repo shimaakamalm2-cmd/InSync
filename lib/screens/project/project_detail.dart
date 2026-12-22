@@ -120,6 +120,15 @@ class _ProjectDetailState extends State<ProjectDetail> {
     if (mounted) _reload();
   }
 
+  Future<void> _editProject(Project project) async {
+    await showAdaptiveModalSheet(
+      context,
+          (_) => TicketCreationSheet(project: widget.project),
+      enableDrag: false,
+    );
+    if (mounted) _reload();
+  }
+
   //edits / removes a ticket that is already saved in the project
   Future<void> _editTicket(Ticket ticket) async {
     final ticketId = ticket.ticketId;
@@ -259,9 +268,10 @@ class _ProjectDetailState extends State<ProjectDetail> {
                         icon: const Icon(Icons.add_task_rounded),
                         onPressed: _openTicketCreation,
                       ),
-                    GlassButton(
-                      SFSymbolName: "pencil",
-                    ),
+                      GlassButton(
+                        SFSymbolName: "pencil",
+                        onPressed: () => _editProject(widget.project),
+                      ),
                   ],
 
                   leadingWidth: 45,
@@ -376,13 +386,6 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                                     .onSurfaceVariant,
                                                 fontWeight: .w500,
                                               ),
-                                            ),
-                                            Icon(
-                                              Icons.arrow_forward_ios_rounded,
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurfaceVariant,
-                                              size: 16,
                                             ),
                                           ],
                                         ),

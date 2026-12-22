@@ -11,37 +11,34 @@ class TopContributors extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      spacing: 24,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
+        Text(
             'Top Contributors',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-          ),
         ),
-
-        const SizedBox(height: 24),
 
         GridView.builder(
           shrinkWrap: true,
-          // physics: const NeverScrollableScrollPhysics(),
+          physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: users.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
             mainAxisSpacing: 35,
             crossAxisSpacing: 12,
-            childAspectRatio: 0.85,
+            childAspectRatio: 0.75,
           ),
           itemBuilder: (context, index) {
             final user = users[index];
 
             return Column(
+              spacing: 15,
               children: [
                 user.profileImageUrl != null && user.profileImageUrl!.isNotEmpty
                     ? CircleAvatar(
@@ -60,8 +57,6 @@ class TopContributors extends StatelessWidget {
                           child: const SizedBox.expand(),
                         ),
                       ),
-
-                const SizedBox(height: 12),
 
                 Text(
                   user.name.split(' ').first,

@@ -70,6 +70,7 @@ class _CreateOrgScreenState extends State<CreateOrgScreen> {
             ActionTextField(
               hint: 'My InSync Organization',
               controller: _orgName,
+              placeholderColor: Colors.white.withAlpha(150),
               textInputAction: TextInputAction.next,
               onSubmit: (_) => _next(),
             ),

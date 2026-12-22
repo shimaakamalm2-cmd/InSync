@@ -97,6 +97,32 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
               ),
             ),
             actions: [
+              CNPopupMenuButton.icon(
+                items: [
+                  CNPopupMenuItem(
+                    label: "Deselect All",
+                    enabled: selectedIds.isNotEmpty,
+                  ),
+                  CNPopupMenuItem(
+                    label: "Select All",
+                    enabled: members.any((member) => !selectedIds.contains(member.id)),
+                  ),
+                ],
+                buttonIcon: CNSymbol("ellipsis", size: 16),
+                onSelected: (selectedItem) {
+                  setState(() {
+                    switch (selectedItem) {
+                      case 0:
+                        selectedIds.clear();
+                        break;
+                      case 1:
+                        selectedIds.addAll(members.map((member) => member.id));
+                        break;
+                    }
+                  });
+                },
+              ),
+              const SizedBox(width: 10),
               //sf symbols only render on ios , android gets a material icon button
               
               GlassButton(
@@ -147,7 +173,7 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
           bottomNavigationBar: Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
             child: ActionButton(
-              label: 'Add Selected',
+              label: 'Add',
   
               onPressed: selectedIds.isEmpty ? null : _addSelected,
             ),

@@ -130,6 +130,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: _displayNameController,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.name],
+                placeholderColor: Colors.white.withAlpha(150),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please enter your name';
@@ -143,6 +144,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
+                placeholderColor: Colors.white.withAlpha(150),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please enter your email';
@@ -156,6 +158,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 obscureText: true,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],
+                placeholderColor: Colors.white.withAlpha(150),
                 onSubmit: (_) => _signUp(),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty)  {

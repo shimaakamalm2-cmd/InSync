@@ -106,6 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
+                    placeholderColor: Colors.white.withAlpha(150),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter your email';
@@ -119,6 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.password],
+                    placeholderColor: Colors.white.withAlpha(150),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your password';
