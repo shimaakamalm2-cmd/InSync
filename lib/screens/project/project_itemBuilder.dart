@@ -22,13 +22,22 @@ class ProjectListItemBuilder {
         spacing: 12,
         leadingAccessory: Container(
           padding: const EdgeInsets.all(2),
-          child: Image.asset(
-            "assets/images/logo.png",
-            width: 46,
-            height: 46,
-          ),
+          child: ClipOval(
+          child: project.imageUrl != null
+              ? Image.network(
+                  project.imageUrl!,
+                  width: 60,
+                  height: 60,
+                  fit: BoxFit.cover,
+                )
+              : Image.asset(
+                  "assets/images/logo.png",
+                  width: 60,
+                  height: 60,
+                ),
         ),
-      );
+        )
+        );
     }).toList();
   }
 }

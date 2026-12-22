@@ -1,21 +1,24 @@
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cupertino_native_better/cupertino_native.dart' hide LiquidGlassContainer;
+import 'package:cupertino_native_better/cupertino_native.dart'
+    hide LiquidGlassContainer;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:insync/screens/project/members/add_member.dart'
+    show AddMemberSheet;
 import 'package:insync/theme/colors.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/screens/project/dashed_circle.dart';
-import 'package:insync/screens/project/members/members_screen.dart';
 import 'package:insync/services/project_service.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
+import 'package:insync/widgets/common/modal.dart' show showAdaptiveModalSheet;
 import 'package:insync/widgets/common/text_field.dart';
 import 'package:insync/widgets/profile_stack.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
-
 
 class ProjectCreationSheet extends StatefulWidget {
   const ProjectCreationSheet({super.key});
@@ -31,16 +34,15 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
   bool _isSaving = false;
 
   @override
-    void initState() {
-      super.initState();
-      _nameController.addListener(() {
-        setState(() {});
-      });
-    }
+  void initState() {
+    super.initState();
+    _nameController.addListener(() {
+      setState(() {});
+    });
+  }
 
   @override
   void dispose() {
-
     _nameController.dispose();
     _descriptionController.dispose();
     super.dispose();
@@ -112,7 +114,9 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: _projectImage == null ? .tightForFinite(height: 460) : .tightForFinite(height: 530),
+      constraints: _projectImage == null
+          ? .tightForFinite(height: 460)
+          : .tightForFinite(height: 530),
       child: Container(
         decoration: BoxDecoration(borderRadius: .all(.circular(35))),
         clipBehavior: .hardEdge,
@@ -195,7 +199,9 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                           style: .new(
                             fontWeight: .bold,
                             fontSize: 14,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -204,7 +210,9 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                         height: 50,
                         child: ActionTextField(
                           glassEffect: false,
-                          backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .secondaryContainer,
                           hint: "Name",
                           controller: _nameController,
                           textInputAction: TextInputAction.next,
@@ -218,7 +226,9 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                           style: .new(
                             fontWeight: .bold,
                             fontSize: 14,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -228,7 +238,9 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                         child: ActionTextField(
                           glassEffect: false,
                           hint: "Describe what your project is about here",
-                          backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .secondaryContainer,
                           controller: _descriptionController,
                           textInputAction: TextInputAction.done,
                           onSubmit: (_) => _saveProject(),
@@ -238,15 +250,16 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
 
                       Container(
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.secondaryContainer,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .secondaryContainer,
                           borderRadius: BorderRadius.circular(25),
                         ),
                         child: InkWell(
                           onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => const MembersScreen(),
-                              ),
+                            showAdaptiveModalSheet(
+                              context,
+                              (context) => const AddMemberSheet(),
                             );
                           },
                           child: Padding(
@@ -254,7 +267,10 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                             child: Row(
                               spacing: 5,
                               children: [
-                                Icon(CupertinoIcons.add_circled_solid, size: 22,),
+                                Icon(
+                                  CupertinoIcons.add_circled_solid,
+                                  size: 22,
+                                ),
                                 Expanded(
                                   child: Text(
                                     "Add Members",
@@ -332,4 +348,3 @@ class GlassButton extends StatelessWidget {
           );
   }
 }
-
