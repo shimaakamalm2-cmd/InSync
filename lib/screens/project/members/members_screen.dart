@@ -1,10 +1,13 @@
 import 'package:cupertino_native_better/components/popup_menu_button.dart';
 import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:flutter/material.dart';
+import 'package:insync/model/project.dart';
+import 'package:insync/model/ticket.dart';
 import 'package:insync/screens/project/members/add_member.dart';
 import 'package:insync/screens/project/members/all_members.dart';
 import 'package:insync/screens/project/members/member_preview.dart';
 import 'package:insync/screens/project/members/top_contributors.dart';
+import 'package:insync/screens/ticket/edit_ticket.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/modal.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
@@ -90,7 +93,7 @@ class MembersScreen extends StatelessWidget {
                           (context) => MemberPreviewSheet(user: user),
                         );
                       },
-                      ),
+                    ),
                   ),
                 ],
               ),
@@ -102,8 +105,31 @@ class MembersScreen extends StatelessWidget {
   }
 }
 
+final debugProject = Project(
+  'proj001',
+  'self love',
+  'A personal project ',
+  'i have no idea but u can say but all i can say is that i want this to end soon and luckly this is the closing project phase , i cant wait to be done and see my sister and my family and have fun ',
+  DateTime.now(),
+  40,
+);
+
+final debugTicket = Ticket(
+  'debug001',
+  debugProject, // replace with any Project you can construct
+  Priority.high,
+  'Feed the cats and find the food they like ',
+  'i have no idea but u can say but all i can say is that i want this to end soon and luckly this is the closing project phase , i cant wait to be done and see my sister and my family and have fun ',
+  DateTime.now().add(const Duration(days: 7)),
+  DateTime.now(),
+  DateTime.now(),
+  usersSample[0],
+  [usersSample[1]],
+  false,
+);
+
 Widget _openEditList(BuildContext context) {
-  const items = ['Edit members', 'Add member'];
+  const items = ['Debug button', 'Add member'];
 
   if (NativeLiquidGlassUtils.supportsLiquidGlass) {
     return CNPopupMenuButton.icon(
@@ -119,8 +145,16 @@ Widget _openEditList(BuildContext context) {
               context,
               (context) => const AddMemberSheet(),
             );
-          case 'Edit members':
-            // Navigate to Edit Members screen
+          case 'Debug button':
+            showAdaptiveModalSheet(
+              context,
+              (context) => EditTicketSheet(
+                ticket: debugTicket,
+                onSave: (t) =>
+                    debugPrint('Saved: ${t.title} / ${t.priorityText}'),
+                onRemove: () => debugPrint('Removed'),
+              ),
+            );
             break;
         }
       },
@@ -138,10 +172,7 @@ Widget _openEditList(BuildContext context) {
     onSelected: (value) {
       if (value == 'Add member') {
         debugPrint('Navigating to Add Member screen');
-         showAdaptiveModalSheet(
-              context,
-              (context) => const AddMemberSheet(),
-            );
+        showAdaptiveModalSheet(context, (context) => const AddMemberSheet());
       } else if (value == 'Edit members') {
         // Navigate to Edit Members screen
       }
