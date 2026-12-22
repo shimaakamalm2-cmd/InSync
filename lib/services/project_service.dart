@@ -182,5 +182,11 @@ class ProjectService {
   return snapshot.docs
       .map((doc) => Project.fromMap(doc.data(), doc.id))
       .toList();
-}
+ }
+
+  Future<Stream<QuerySnapshot<Map<String, dynamic>>>> getProjectsListener(String orgId) async {
+    final snapshot = _projectsRef(orgId);
+
+    return snapshot.snapshots();
+  }
 }

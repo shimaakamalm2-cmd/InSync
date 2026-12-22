@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/theme/colors.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/ticket.dart';
@@ -143,15 +144,9 @@ class _ProjectDetailState extends State<ProjectDetail> {
                         ),
 
                   actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              TestTicketsScreen(project: widget.project),
-                        ),
-                      ),
-                      child: const Text('Test tickets'),
-                    ),
+                    GlassButton(
+                      SFSymbolName: "pencil",
+                    )
                   ],
 
                   leadingWidth: 45,

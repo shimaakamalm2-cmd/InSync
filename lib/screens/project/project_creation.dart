@@ -11,6 +11,7 @@ import 'package:insync/screens/project/dashed_circle.dart';
 import 'package:insync/screens/project/members/members_screen.dart';
 import 'package:insync/services/project_service.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
+import 'package:insync/widgets/common/insync_logo_spinner.dart';
 import 'package:insync/widgets/common/text_field.dart';
 import 'package:insync/widgets/profile_stack.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
@@ -139,14 +140,11 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
             actions: [
               //sf symbols only render on ios , android gets a material icon button
               _isSaving
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                    )
+                  ? const SizedBox(
+                        width: 35,
+                        height: 35,
+                        child: InSyncLogoSpinner(),
+                      )
                   : NativeLiquidGlassUtils.supportsLiquidGlass
                   ? CNButton.icon(
                       icon: CNSymbol("checkmark", size: 18),
