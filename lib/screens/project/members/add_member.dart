@@ -13,8 +13,13 @@ import 'package:native_liquid_glass/native_liquid_glass.dart';
 //excludeIds hides users that are already picked / already in the project
 class AddMemberSheet extends StatefulWidget {
   final Set<String> excludeIds;
+  final Set<String> initialSelectedIds;
 
-  const AddMemberSheet({super.key, this.excludeIds = const {}});
+  const AddMemberSheet({super.key,
+   this.excludeIds = const {},
+   this.initialSelectedIds = const {}
+   }
+   );
 
   @override
   State<StatefulWidget> createState() => _AddMemberSheetState();
@@ -29,6 +34,7 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
   @override
   void initState() {
     super.initState();
+    selectedIds.addAll(widget.initialSelectedIds);
     _loadMembers();
   }
 
@@ -173,9 +179,9 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
           bottomNavigationBar: Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
             child: ActionButton(
-              label: 'Add',
+              label: 'Done',
   
-              onPressed: selectedIds.isEmpty ? null : _addSelected,
+              onPressed: isLoading || hasError ?  null : _addSelected,
             ),
           ),
         ),
