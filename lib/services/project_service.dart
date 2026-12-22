@@ -6,6 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/user.dart';
 
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
 class ProjectService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
@@ -66,18 +69,29 @@ class ProjectService {
 
   //uploads the picture to organizations/{orgId}/projects/{projId}/cover
   //and returns its download url
-  Future<String> _uploadProjectImage(
-    String orgId,
-    String projId,
-    File image,
-  ) async {
-    final ref = FirebaseStorage.instance
-        .ref('organizations/$orgId/projects/$projId/cover');
-    final ext = image.path.split('.').last.toLowerCase();
-    final contentType = 'image/${ext == 'jpg' ? 'jpeg' : ext}';
-    await ref.putFile(image, SettableMetadata(contentType: contentType));
-    return ref.getDownloadURL();
+Future<String> _uploadProjectImage(
+  String orgId,
+  String projId,
+  File image,
+) async {
+  const cloudName = 'k48odgim';
+  const uploadPreset = 'InSync';
+
+  final request = http.MultipartRequest(
+    'POST',
+    Uri.parse('https://api.cloudinary.com/v1_1/$cloudName/image/upload'),
+  )
+    ..fields['upload_preset'] = uploadPreset
+    ..files.add(await http.MultipartFile.fromPath('file', image.path));
+
+  final response = await http.Response.fromStream(await request.send());
+
+  if (response.statusCode != 200) {
+    throw Exception('Upload failed: ${response.statusCode} ${response.body}');
   }
+
+  return jsonDecode(response.body)['secure_url'] as String;
+}
 
   //---------------
   // Admins see all organization projects. Other users see their department's projects.
