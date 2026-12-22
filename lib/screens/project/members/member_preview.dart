@@ -40,7 +40,7 @@ class MemberPreviewSheet extends StatelessWidget {
               GlassButton(
                 SFSymbolName: "xmark",
                 fallbackIcon: Icons.close,
-                size: 17,
+                iconSize: 17,
                 onPressed: (){
                         if (Navigator.canPop(context)) Navigator.of(context).pop();
                       },

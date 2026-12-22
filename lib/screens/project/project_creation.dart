@@ -163,7 +163,7 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
               GlassButton(
                 SFSymbolName: "xmark",
                 fallbackIcon: Icons.close,
-                size: 17,
+                iconSize: 17,
                 onPressed: _isSaving
                     ? null
                     : () {
@@ -311,21 +311,21 @@ class GlassButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final String? SFSymbolName;
   final IconData? fallbackIcon; // material icon used where sf symbols are not available (android)
-  final double size;
+  final double iconSize;
 
   const GlassButton({
     super.key,
     this.onPressed,
     this.SFSymbolName,
     this.fallbackIcon,
-    this.size = 16,
+    this.iconSize = 16,
   });
 
   @override
   Widget build(BuildContext context) {
     return NativeLiquidGlassUtils.supportsLiquidGlass
         ? CNButton.icon(
-            icon: CNSymbol(SFSymbolName ?? "square.dashed", size: size),
+            icon: CNSymbol(SFSymbolName ?? "square.dashed", size: iconSize),
             onPressed: onPressed,
           )
         : IconButton.filledTonal(

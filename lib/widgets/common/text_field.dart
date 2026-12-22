@@ -29,6 +29,8 @@ class ActionTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmit;
   final String? Function(String?)? validator;
+  final int? minlines;
+  final int? maxlines;
 
   final FocusNode _focusNode = FocusNode();
 
@@ -43,7 +45,9 @@ class ActionTextField extends StatelessWidget {
     this.validator,
     this.onSubmit,
     this.glassEffect = true,
-    this.backgroundColor
+    this.backgroundColor,
+    this.minlines,
+    this.maxlines
   }) {
     _textField = Container(
       alignment: Alignment.centerLeft,
@@ -57,8 +61,8 @@ class ActionTextField extends StatelessWidget {
         onFieldSubmitted: onSubmit,
         validator: validator,
         cursorColor: InSyncColors.primary,
-        minLines: 20,
-        maxLines: 25,
+        minLines: minlines,
+        maxLines: maxlines,
         style: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
@@ -91,7 +95,8 @@ class ActionTextField extends StatelessWidget {
         },
         child: _textField
       ) : Container(
-        decoration: BoxDecoration(borderRadius: .all(.circular(40)), color: backgroundColor),
+        padding: minlines != null ? .symmetric(vertical: 10) : .symmetric(vertical: 8),
+        decoration: BoxDecoration(borderRadius: .all(.circular(25)), color: backgroundColor),
         child: _textField,
       );
     }
