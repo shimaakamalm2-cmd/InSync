@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/user.dart';
+
 //create services and hook it with users - projects - everything
 class Ticket {
-  String ticketId;
+  String? ticketId;
   Project belongingProject;
 
   Priority priority = Priority.undetermined;
