@@ -4,11 +4,45 @@ import 'package:insync/screens/invite/invite_sheet.dart' hide GlassButton;
 import 'package:insync/screens/project/project_creation.dart';
 
 
-class MemberPreviewSheet extends StatelessWidget {
-  const MemberPreviewSheet({super.key, required this.user});
+class MemberPreviewSheet extends StatefulWidget {
+  const MemberPreviewSheet({super.key, required this.user, this.onRemove});
   final UserModel user;
 
- @override
+  //removes the user from the project , the sheet closes when it completes
+  //and stays open if it throws , null hides the remove button
+  final Future<void> Function()? onRemove;
+
+  @override
+  State<MemberPreviewSheet> createState() => _MemberPreviewSheetState();
+}
+
+//profile pictures can be a storage download url or a bundled asset path
+ImageProvider profileImageProvider(String? url) {
+  if (url == null || url.isEmpty) {
+    return const AssetImage("assets/images/logo.png");
+  }
+  return url.startsWith('http') ? NetworkImage(url) : AssetImage(url);
+}
+
+class _MemberPreviewSheetState extends State<MemberPreviewSheet> {
+  bool _removing = false;
+
+  UserModel get user => widget.user;
+
+  Future<void> _remove() async {
+    if (_removing) return;
+    setState(() => _removing = true);
+    try {
+      await widget.onRemove!();
+      if (mounted && Navigator.canPop(context)) Navigator.of(context).pop();
+    } catch (_) {
+      //the caller already showed the error
+    } finally {
+      if (mounted) setState(() => _removing = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: .tightForFinite(height: 285) ,
@@ -58,7 +92,7 @@ class MemberPreviewSheet extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 35,
-                      backgroundImage: AssetImage(user.profileImageUrl ?? "assets/images/logo.png"),
+                      backgroundImage: profileImageProvider(user.profileImageUrl),
                     ),
                     Expanded(
                       child: Column(
@@ -72,23 +106,29 @@ class MemberPreviewSheet extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 26),
-                GestureDetector(
-                  onTap: () {
-                    // remove the user from project
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const .all(14),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.secondaryContainer,
-                      borderRadius: .circular(25),
-                    ),
-                    child: const Text(
-                      "Remove",
-                      style: .new(fontWeight: .w500, color: Colors.red),
+                if (widget.onRemove != null)
+                  GestureDetector(
+                    onTap: _removing ? null : _remove,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const .all(14),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.secondaryContainer,
+                        borderRadius: .circular(25),
+                      ),
+                      child: _removing
+                          ? const Center(
+                              child: SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            )
+                          : const Text(
+                              "Remove",
+                              style: .new(fontWeight: .w500, color: Colors.red),
+                            ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

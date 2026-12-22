@@ -55,7 +55,7 @@ class ProfileStack extends StatelessWidget {
       Stack(
         clipBehavior: .none,
         children: [
-          ...children.sublist(0, 5).map((toElement) {
+          ...children.take(5).map((toElement) {
             mapCounter++;
 
             if (mapCounter == 0) {

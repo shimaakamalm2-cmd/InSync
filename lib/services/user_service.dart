@@ -13,4 +13,30 @@ class UserService {
     final snapshot = await _db.collection("users").where("orgId", isEqualTo: orgId).get();
     return snapshot.docs.map((doc) => UserModel.fromMap(doc.data(), doc.id)).toList();
   }
+
+  //reads many users at once , firestore allows up to 30 ids per whereIn
+  //so the ids are split into chunks of 30
+  Future<List<UserModel>> getUsersByIds(List<String> ids) async {
+    if (ids.isEmpty) return [];
+
+    final chunks = [
+      for (var i = 0; i < ids.length; i += 30)
+        ids.sublist(i, i + 30 > ids.length ? ids.length : i + 30),
+    ];
+    final results = await Future.wait(
+      chunks.map(
+        (chunk) => _db
+            .collection("users")
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get(),
+      ),
+    );
+
+    final byId = {
+      for (final result in results)
+        for (final doc in result.docs) doc.id: UserModel.fromMap(doc.data(), doc.id),
+    };
+    //keep the order of the given ids , deleted users are skipped
+    return [for (final id in ids) ?byId[id]];
+  }
 }
