@@ -21,10 +21,12 @@ class MyTicketScreen extends StatefulWidget {
 }
 
 String sortLabel = 'Alphabetically';
-int _selectedCalIndex = 0;
+//int _selectedCalIndex = 0;
 
 class _MyTicketScreenState extends State<MyTicketScreen> {
   late final List<Ticket> tickets = getSampleTickets();
+  DateTime? _selectedDate; // null = show all
+  int _selectedCalIndex = -1;
   // late Future<List<Ticket>> _tickets = TicketService.getSignedInTickets();
 
   // void _reloadTickets() {
@@ -99,29 +101,34 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
 
   @override
   Widget build(BuildContext context) {
-  //   return FutureBuilder(
-  //     future: _tickets,
-  //     builder: (context, snapshot) {
-  //       final tickets = snapshot.data;
-  //       if (tickets != null) return _buildTickets(context, tickets);
-  //       return Scaffold(
-  //         appBar: InSyncAppBar(title: 'My Tickets'),
-  //         body: Center(
-  //           child: snapshot.hasError
-  //               ? TextButton(
-  //                   onPressed: _reloadTickets,
-  //                   child: const Text('Could not load tickets. Retry'),
-  //                 )
-  //               : const CircularProgressIndicator(),
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
+    //   return FutureBuilder(
+    //     future: _tickets,
+    //     builder: (context, snapshot) {
+    //       final tickets = snapshot.data;
+    //       if (tickets != null) return _buildTickets(context, tickets);
+    //       return Scaffold(
+    //         appBar: InSyncAppBar(title: 'My Tickets'),
+    //         body: Center(
+    //           child: snapshot.hasError
+    //               ? TextButton(
+    //                   onPressed: _reloadTickets,
+    //                   child: const Text('Could not load tickets. Retry'),
+    //                 )
+    //               : const CircularProgressIndicator(),
+    //         ),
+    //       );
+    //     },
+    //   );
+    // }
 
-  // Widget _buildTickets(BuildContext context, List<Ticket> tickets) {
+    // Widget _buildTickets(BuildContext context, List<Ticket> tickets) {
     // sorting the tickets
-    final sortedTickets = TicketSorting.sortTickets(tickets, sortLabel);
+    final visibleTickets = _selectedDate == null
+        ? tickets
+        : tickets
+              .where((t) => DateUtils.isSameDay(t.dueDate, _selectedDate))
+              .toList();
+    final sortedTickets = TicketSorting.sortTickets(visibleTickets, sortLabel);
     //grouping the sorted tickets by priority ( if priority is selected)
     final groupedTickets = TicketSorting.groupByPriority(sortedTickets);
     final groupedProjectTickets = TicketSorting.groupByProjectName(
@@ -143,7 +150,16 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
           CalendarCarousel(
             selectedIndex: _selectedCalIndex,
             onSelect: (index, date) {
-              _selectedCalIndex = index;
+              setState(() {
+                _selectedCalIndex = index;
+                _selectedDate = date;
+              });
+            },
+            onDeselect: (index, date) {
+              setState(() {
+                _selectedCalIndex = -1;
+                _selectedDate = null;
+              });
             },
           ),
           ListView(
@@ -187,7 +203,21 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
               // if (tickets.isEmpty)
               //   const Text('No assigned tickets')
               // else if (sortLabel == 'By priority')
-              if (sortLabel == 'By priority')
+              if (_selectedDate != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => setState(() {
+                      _selectedCalIndex = -1;
+                      _selectedDate = null;
+                    }),
+                    child: const Text('Show all'),
+                  ),
+                ),
+
+              if (visibleTickets.isEmpty)
+                const Center(child: Text('No tickets due on this date'))
+              else if (sortLabel == 'By priority')
                 //... refer to the grouped tickets (high, medium, low)
                 ...Priority.values.map((priority) {
                   final priorityTickets = groupedTickets[priority] ?? [];
@@ -208,7 +238,10 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
                 ...groupedProjectTickets.entries.map((entry) {
                   return BuildSection(
                     title: entry.key, //project name
-                    tickets: TicketListItemBuilder.build(context, entry.value), //entry val is the list of tickets with that name
+                    tickets: TicketListItemBuilder.build(
+                      context,
+                      entry.value,
+                    ), //entry val is the list of tickets with that name
                   );
                 })
               else
@@ -235,32 +268,11 @@ List<Ticket> getSampleTickets() {
   final now = DateTime.now();
   const uuid = Uuid();
 
-  final projectA = Project(
-    uuid.v4(),
-    'InSync',
-    '-',
-    'Summary',
-    now,
-    3,
-  );
+  final projectA = Project(uuid.v4(), 'InSync', '-', 'Summary', now, 3);
 
-  final projectB = Project(
-    uuid.v4(),
-    'SpendWise',
-    '-',
-    'Summary',
-    now,
-    3,
-  );
+  final projectB = Project(uuid.v4(), 'SpendWise', '-', 'Summary', now, 3);
 
-  final projectC = Project(
-    uuid.v4(),
-    'Elevate',
-    '-',
-    'Summary',
-    now,
-    3,
-  );
+  final projectC = Project(uuid.v4(), 'Elevate', '-', 'Summary', now, 3);
 
   final userA = UserModel(
     id: uuid.v4(),
