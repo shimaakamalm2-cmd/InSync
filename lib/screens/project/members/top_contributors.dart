@@ -1,6 +1,7 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/user.dart';
+import 'package:insync/screens/project/members/member_preview.dart';
 
 class TopContributors extends StatelessWidget {
   final List<UserModel> users;
@@ -39,14 +40,13 @@ class TopContributors extends StatelessWidget {
           ),
           itemBuilder: (context, index) {
             final user = users[index];
-            debugPrint('${user.name}: ${user.profileImageUrl}');
 
             return Column(
               children: [
                 user.profileImageUrl != null && user.profileImageUrl!.isNotEmpty
                     ? CircleAvatar(
                         radius: 45,
-                        backgroundImage: AssetImage(user.profileImageUrl!),
+                        backgroundImage: profileImageProvider(user.profileImageUrl),
                       )
                     : SizedBox(
                         width: 90,

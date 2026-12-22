@@ -12,8 +12,11 @@ import 'package:insync/theme/colors.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/screens/project/dashed_circle.dart';
+import 'package:insync/screens/project/members/member_preview.dart'
+    show profileImageProvider;
 import 'package:insync/services/project_service.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
+import 'package:insync/widgets/common/insync_logo_spinner.dart';
 import 'package:insync/widgets/common/modal.dart' show showAdaptiveModalSheet;
 import 'package:insync/widgets/common/text_field.dart';
 import 'package:insync/widgets/profile_stack.dart';
@@ -31,6 +34,19 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
   final ProjectService _projectService = ProjectService();
   File? _projectImage;
   bool _isSaving = false;
+  List<UserModel> _selectedMembers = [];
+
+  //opens the member picker , the picked members are saved with the project
+  Future<void> _pickMembers() async {
+    final selected = await showAdaptiveModalSheet(
+      context,
+      (_) => AddMemberSheet(
+        excludeIds: {for (final u in _selectedMembers) u.id},
+      ),
+    );
+    if (selected is! List<UserModel> || selected.isEmpty || !mounted) return;
+    setState(() => _selectedMembers = [..._selectedMembers, ...selected]);
+  }
 
   @override
   void initState() {
@@ -48,8 +64,9 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
   }
 
   void _showError(String text) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(GlassSnackBar(text: text, color: InSyncColors.red));
+    ScaffoldMessenger.of(context).showSnackBar(
+      GlassSnackBar(text: text, color: InSyncColors.red),
+    );
   }
 
   //reads the logged in user's doc to know his org , dep and role
@@ -97,6 +114,7 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
         user.depId, // null for the org admin
         user.id,
         image: _projectImage,
+        memberIds: [for (final u in _selectedMembers) u.id],
       );
       if (!mounted) return;
 
@@ -142,14 +160,11 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
             actions: [
               //sf symbols only render on ios , android gets a material icon button
               _isSaving
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                    )
+                  ? const SizedBox(
+                        width: 35,
+                        height: 35,
+                        child: InSyncLogoSpinner(),
+                      )
                   : NativeLiquidGlassUtils.supportsLiquidGlass
                   ? CNButton.icon(
                       icon: CNSymbol("checkmark", size: 18),
@@ -170,8 +185,7 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                 onPressed: _isSaving
                     ? null
                     : () {
-                        if (Navigator.canPop(context))
-                          Navigator.of(context).pop();
+                        if (Navigator.canPop(context)) Navigator.of(context).pop();
                       },
               ),
             ],
@@ -258,12 +272,7 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                           borderRadius: BorderRadius.circular(25),
                         ),
                         child: InkWell(
-                          onTap: () {
-                            showAdaptiveModalSheet(
-                              context,
-                              (context) => const AddMemberSheet(),
-                            );
-                          },
+                          onTap: _isSaving ? null : _pickMembers,
                           child: Padding(
                             padding: const EdgeInsets.all(14),
                             child: Row(
@@ -275,7 +284,9 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                                 ),
                                 Expanded(
                                   child: Text(
-                                    "Add Members",
+                                    _selectedMembers.isEmpty
+                                        ? "Add Members"
+                                        : "${_selectedMembers.length} Member${_selectedMembers.length == 1 ? '' : 's'}",
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w500,
@@ -287,23 +298,13 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
                                 ),
                                 ProfileStack(
                                   children: [
-                                    Image.asset(
-                                      "assets/images/placeholder_narcissist.png",
-                                    ),
-                                    Image.asset(
-                                      "assets/images/placeholder_narcissist_2.png",
-                                    ),
-                                    Image.asset(
-                                      "assets/images/placeholder_narcissist_3.png",
-                                    ),
-                                    Image.asset(
-                                      "assets/images/placeholder_narcissist_4.png",
-                                    ),
-                                    Image.asset("assets/images/logo.png"),
-                                    Image.asset("assets/images/logo.png"),
-                                    Image.asset("assets/images/logo.png"),
-                                    Image.asset("assets/images/logo.png"),
-                                    Image.asset("assets/images/logo.png"),
+                                    for (final member in _selectedMembers)
+                                      Image(
+                                        image: profileImageProvider(
+                                          member.profileImageUrl,
+                                        ),
+                                        fit: BoxFit.cover,
+                                      ),
                                   ],
                                 ),
                               ],

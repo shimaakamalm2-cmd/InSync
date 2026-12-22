@@ -121,6 +121,53 @@ class TicketService {
     return ticketRef.id;
   }
 
+  //---------------
+  //saves the tickets made in the ticket creation sheet in one batch ,
+  //so either all of them are saved or none , then updates the progression once
+  //tickets made by a person are confirmed right away
+  Future<void> createTickets(
+    String orgId,
+    String projId,
+    List<Ticket> tickets,
+  ) async {
+    if (tickets.isEmpty) return;
+    if (tickets.length > 500) {
+      throw StateError('Create up to 500 tickets at once.');
+    }
+
+    final ticketsRef = _ticketsRef(orgId, projId);
+    final now = DateTime.now();
+    final batch = _db.batch();
+    final ids = <String>[];
+
+    for (final ticket in tickets) {
+      final ticketRef = ticketsRef.doc(); // auto ID of ticket
+      ids.add(ticketRef.id);
+      batch.set(
+        ticketRef,
+        ticketData(
+          ticketId: ticketRef.id,
+          orgId: orgId,
+          projId: projId,
+          title: ticket.title.trim(),
+          description: ticket.description.trim(),
+          priority: ticket.priority,
+          dueDate: ticket.dueDate,
+          assignedBy: ticket.assignedBy.id,
+          assignedTo: [for (final user in ticket.assignedTo) user.id],
+          isConfirmed: true,
+          now: now,
+        ),
+      );
+    }
+
+    await batch.commit();
+    for (final (index, ticket) in tickets.indexed) {
+      ticket.ticketId = ids[index];
+    }
+    await _projectService.recalculateProgression(orgId, projId);
+  }
+
   static Map<String, dynamic> ticketData({
     required String ticketId,
     required String orgId,

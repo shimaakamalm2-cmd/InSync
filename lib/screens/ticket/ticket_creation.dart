@@ -8,8 +8,13 @@ import 'package:insync/model/ticket.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/fallbacks/empty_fallback.dart';
 import 'package:insync/screens/project/project_creation.dart';
+import 'package:insync/screens/ticket/edit_ticket.dart';
+import 'package:insync/services/ticket_service.dart';
 import 'package:insync/services/user_service.dart';
+import 'package:insync/theme/colors.dart';
+import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/button.dart';
+import 'package:insync/widgets/common/modal.dart';
 import 'package:insync/widgets/common/text_field.dart';
 import 'package:insync/widgets/tickets/ticket_stack_list.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
@@ -25,12 +30,13 @@ class TicketCreationSheet extends StatefulWidget {
 
 class _TicketCreationSheetState extends State<TicketCreationSheet> {
   final UserService userService = UserService();
+  final TicketService ticketService = TicketService();
 
   final TextEditingController generateFieldController = TextEditingController();
 
   final List<Ticket> _tickets = [];
-  int ticketSize = 0;
-  late final UserModel user;
+  UserModel? user; // null until the signed in user is loaded
+  bool _isSaving = false;
   GlobalKey cancelKey = GlobalKey();
 
   @override
@@ -41,10 +47,66 @@ class _TicketCreationSheetState extends State<TicketCreationSheet> {
 
     userService
         .getUserbyId(FirebaseAuth.instance.currentUser!.uid)
-        .then(
-          (retrievedUser) =>
-              user = UserModel.fromMap(retrievedUser.toMap(), retrievedUser.id),
-        );
+        .then((retrievedUser) {
+          if (mounted) setState(() => user = retrievedUser);
+        })
+        .catchError((Object e) {
+          debugPrint('Load user failed: $e');
+          if (mounted) _showError("Couldn't load your account. Please reopen.");
+        });
+  }
+
+  @override
+  void dispose() {
+    generateFieldController.dispose();
+    super.dispose();
+  }
+
+  void _showError(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      GlassSnackBar(text: text, color: InSyncColors.red),
+    );
+  }
+
+  //saves every ticket in the list to the project , then closes the sheet
+  Future<void> _saveTickets() async {
+    final user = this.user;
+    if (_isSaving || user == null || _tickets.isEmpty) return;
+
+    if (_tickets.any((ticket) => ticket.title.trim().isEmpty)) {
+      _showError("Every ticket needs a title.");
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      await ticketService.createTickets(
+        user.orgId,
+        widget.project.projId,
+        _tickets,
+      );
+      if (!mounted) return;
+      if (Navigator.canPop(context)) Navigator.of(context).pop(true);
+    } catch (e, st) {
+      debugPrint('Create tickets failed: $e\n$st');
+      if (mounted) _showError("Couldn't save the tickets. Please try again.");
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  //tickets are not in the db yet , so editing / removing only changes the list
+  void _editTicket(Ticket ticket) {
+    showAdaptiveModalSheet(
+      context,
+      (_) => EditTicketSheet(
+        ticket: ticket,
+        onSave: (_) {}, // the sheet copies the edits into the ticket
+        onRemove: () => setState(() => _tickets.remove(ticket)),
+      ),
+    ).then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -95,10 +157,8 @@ class _TicketCreationSheetState extends State<TicketCreationSheet> {
             actions: [
               CNButton.icon(
                 icon: CNSymbol("checkmark", size: 18),
-                enabled: _tickets.isNotEmpty,
-                onPressed: () {
-                  // add the tickets to the project
-                },
+                enabled: _tickets.isNotEmpty && user != null && !_isSaving,
+                onPressed: _saveTickets,
                 config: .new(interaction: true, style: .prominentGlass),
               ),
               SizedBox(width: 10),
@@ -177,13 +237,15 @@ class _TicketCreationSheetState extends State<TicketCreationSheet> {
                             CNButton.icon(
                               icon: .new("plus", size: 12),
                               config: .new(width: 30, minHeight: 30),
-                              onPressed: () {
-                                setState(() {
-                                  _tickets.add(
-                                    Ticket(null, widget.project, .undetermined, "New Ticket", "", .now().add(.new(days: 1)), .now(), .now(), user, [], false,),
-                                  );
-                                });
-                              },
+                              onPressed: user == null || _isSaving
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        _tickets.add(
+                                          Ticket(null, widget.project, .undetermined, "New Ticket", "", .now().add(.new(days: 1)), .now(), .now(), user!, [], false,),
+                                        );
+                                      });
+                                    },
                             ),
                           ],
                         ),
@@ -193,8 +255,9 @@ class _TicketCreationSheetState extends State<TicketCreationSheet> {
                             return TicketStackItem(
                               key: ObjectKey(ticket),
                               ticket: ticket,
+                              onTap: () => _editTicket(ticket),
+                              onEditTap: () => _editTicket(ticket),
                               onDeleteTap: () {
-                                print(_tickets);
                                 setState(() {
                                   _tickets.remove(ticket);
                                 });

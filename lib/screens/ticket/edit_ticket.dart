@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_native_better/components/date_picker.dart';
 import 'package:cupertino_native_better/components/pop_up_button.dart';
 import 'package:cupertino_native_better/cupertino_native.dart'
@@ -6,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:insync/model/ticket.dart';
 import 'package:insync/screens/project/members/add_member.dart';
 import 'package:insync/theme/colors.dart';
-import 'package:insync/widgets/common/button.dart';
+import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/text_field.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
@@ -20,8 +22,13 @@ class EditTicketSheet extends StatefulWidget {
   });
 
   final Ticket ticket;
-  final ValueChanged<Ticket> onSave;
-  final VoidCallback? onRemove;
+
+  //gets a copy with the edits , the sheet waits for it before closing
+  //and the edits are applied to [ticket] only if it does not throw
+  final FutureOr<void> Function(Ticket edited) onSave;
+
+  //the sheet waits for it before closing , null disables the remove button
+  final FutureOr<void> Function()? onRemove;
 
   @override
   State<EditTicketSheet> createState() => _EditTicketSheetState();
@@ -35,6 +42,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
   late DateTime dueDate = widget.ticket.dueDate ?? DateTime.now();
   late Priority priority = widget.ticket.priority;
   bool showMore = false;
+  bool _busy = false; // saving or removing
 
   @override
   void dispose() {
@@ -43,16 +51,70 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
     super.dispose();
   }
 
-  void _save() {
-    final t = widget.ticket;
-    t.title = _title.text.trim();
-    t.description = _description.text.trim();
-    t.dueDate = dueDate;
-    t.priority = priority;
-    t.lastUpdated = DateTime.now();
+  void _showError(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      GlassSnackBar(text: text, color: InSyncColors.red),
+    );
+  }
 
-    widget.onSave(t);
-    Navigator.of(context).pop();
+  Future<void> _save() async {
+    if (_busy) return;
+    final title = _title.text.trim();
+    if (title.isEmpty) {
+      _showError("Please enter a ticket title.");
+      return;
+    }
+
+    final t = widget.ticket;
+    final edited = Ticket(
+      t.ticketId,
+      t.belongingProject,
+      priority,
+      title,
+      _description.text.trim(),
+      dueDate,
+      DateTime.now(),
+      t.creationDate,
+      t.assignedBy,
+      t.assignedTo,
+      t.isConfirmed,
+    );
+
+    setState(() => _busy = true);
+    try {
+      await widget.onSave(edited);
+    } catch (e) {
+      debugPrint('Save ticket failed: $e');
+      if (mounted) {
+        setState(() => _busy = false);
+        _showError("Couldn't save the ticket. Please try again.");
+      }
+      return;
+    }
+
+    t
+      ..title = edited.title
+      ..description = edited.description
+      ..dueDate = edited.dueDate
+      ..priority = edited.priority
+      ..lastUpdated = edited.lastUpdated;
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _remove() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onRemove?.call();
+    } catch (e) {
+      debugPrint('Remove ticket failed: $e');
+      if (mounted) {
+        setState(() => _busy = false);
+        _showError("Couldn't remove the ticket. Please try again.");
+      }
+      return;
+    }
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -93,13 +155,14 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
               NativeLiquidGlassUtils.supportsLiquidGlass
                   ? CNButton.icon(
                       icon: CNSymbol("checkmark", size: 18),
+                      enabled: !_busy,
                       onPressed: _save,
                       config: .new(interaction: true, style: .prominentGlass),
                     )
                   : IconButton.filled(
                       tooltip: 'Save',
                       icon: const Icon(Icons.check, color: Colors.white),
-                      onPressed: _save,
+                      onPressed: _busy ? null : _save,
                     ),
               const SizedBox(width: 10),
               GlassButton(
@@ -253,12 +316,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
                 borderRadius: BorderRadius.circular(80),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(80),
-                  onTap: widget.onRemove == null
-                      ? null
-                      : () {
-                          widget.onRemove?.call();
-                          Navigator.of(context).pop();
-                        },
+                  onTap: widget.onRemove == null || _busy ? null : _remove,
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Center(

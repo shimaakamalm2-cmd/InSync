@@ -102,7 +102,7 @@ class _TicketStackItemState extends State<TicketStackItem>
                 foregroundColor: Colors.white,
                 iconSize: 24,
                 borderRadius: .all(.circular(23)),
-                onPressed: (context) {},
+                onPressed: (_) => widget.onEditTap?.call(),
               ),
               SizedBox(width: 10),
               SlidableAction(

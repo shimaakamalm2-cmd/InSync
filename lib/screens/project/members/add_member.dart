@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/cupertino_native.dart'
     hide LiquidGlassContainer;
 import 'package:firebase_auth/firebase_auth.dart';
@@ -10,8 +9,12 @@ import 'package:insync/widgets/common/button.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
+//lets the user pick org members , pops with the selected List<UserModel>
+//excludeIds hides users that are already picked / already in the project
 class AddMemberSheet extends StatefulWidget {
-  const AddMemberSheet({super.key});
+  final Set<String> excludeIds;
+
+  const AddMemberSheet({super.key, this.excludeIds = const {}});
 
   @override
   State<StatefulWidget> createState() => _AddMemberSheetState();
@@ -19,7 +22,8 @@ class AddMemberSheet extends StatefulWidget {
 
 class _AddMemberSheetState extends State<AddMemberSheet> {
   final UserService _userService = UserService();
-  bool isLoadingProject = true;
+  bool isLoading = true;
+  bool hasError = false;
   List<UserModel> members = [];
 
   @override
@@ -29,21 +33,26 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
   }
 
   Future<void> _loadMembers() async {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    try {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final user = await _userService.getUserbyId(uid);
+      final result = await _userService.getAllUsersOfOrg(user.orgId);
 
-    final user = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(uid)
-        .get();
-
-    final orgId = user.get('orgId');
-    final result = await _userService.getAllUsersOfOrg(orgId);
-
-    if (!mounted) return;
-    setState(() {
-      members = result;
-      isLoadingProject = false;
-    });
+      if (!mounted) return;
+      setState(() {
+        members = result
+            .where((u) => !widget.excludeIds.contains(u.id))
+            .toList();
+        isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Load org users failed: $e');
+      if (!mounted) return;
+      setState(() {
+        hasError = true;
+        isLoading = false;
+      });
+    }
   }
 
   final Set<String> selectedIds = {};
@@ -54,7 +63,6 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
     });
   }
 
-  //TODO : at the  add the selected to the proj
   void _addSelected() {
     final selected = members.where((u) => selectedIds.contains(u.id)).toList();
     Navigator.of(context).pop(selected);
@@ -106,13 +114,29 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
           body: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 15),
             children: [
+              if (!isLoading && (hasError || members.isEmpty))
+                Padding(
+                  padding: const EdgeInsets.only(top: 60),
+                  child: Text(
+                    hasError
+                        ? "Couldn't load the organization members."
+                        : "Everyone is already a member.",
+                    textAlign: .center,
+                    style: TextStyle(
+                      color: Colors.grey.withAlpha(150),
+                      fontWeight: .bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
               InSyncList(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 padding: EdgeInsets.zero,
+                isLoading: isLoading,
                 items: AllMembersContainer.build(
                   context,
-                  usersSample, //after adding members in db , change userSample to members
+                  members,
                   showTrailingAccessory: true,
                   selectedIds: selectedIds,
                   onToggle: _toggle,

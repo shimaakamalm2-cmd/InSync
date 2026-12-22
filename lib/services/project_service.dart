@@ -33,6 +33,7 @@ class ProjectService {
     String? depId, // the department that owns the project , null for org wide (admin)
     String createdBy, { // uid of the admin / dep head
     File? image,
+    List<String> memberIds = const [], // members picked in the creation sheet
   }) async {
     final projRef = _projectsRef(orgId).doc(); // auto ID of project
 
@@ -61,6 +62,7 @@ class ProjectService {
       'orgId': orgId,
       'depId': depId,
       'createdBy': createdBy,
+      'memberIds': memberIds,
     });
 
     projectsChanged.value++;
@@ -171,6 +173,33 @@ Future<String> _uploadProjectImage(
   }
 
   //---------------
+  //members of a project are saved as a list of uids in the project doc
+  //(memberIds) , this only decides who shows in the project members list ,
+  //which projects a user can see is still decided by getProjectsForUser
+  Future<List<String>> getMemberIds(String orgId, String projId) async {
+    final doc = await _projectsRef(orgId).doc(projId).get();
+    return List<String>.from(doc.data()?['memberIds'] ?? const []);
+  }
+
+  //adds the users to the project , arrayUnion ignores ids already in the list
+  Future<void> addMembers(
+    String orgId,
+    String projId,
+    List<String> userIds,
+  ) async {
+    if (userIds.isEmpty) return;
+    await _projectsRef(orgId)
+        .doc(projId)
+        .update({'memberIds': FieldValue.arrayUnion(userIds)});
+  }
+
+  Future<void> removeMember(String orgId, String projId, String userId) async {
+    await _projectsRef(orgId)
+        .doc(projId)
+        .update({'memberIds': FieldValue.arrayRemove([userId])});
+  }
+
+  //---------------
   //saves the summary made by the ai after a meeting
   Future<void> updateSummary(
     String orgId,
@@ -196,5 +225,11 @@ Future<String> _uploadProjectImage(
   return snapshot.docs
       .map((doc) => Project.fromMap(doc.data(), doc.id))
       .toList();
-}
+ }
+
+  Future<Stream<QuerySnapshot<Map<String, dynamic>>>> getProjectsListener(String orgId) async {
+    final snapshot = _projectsRef(orgId);
+
+    return snapshot.snapshots();
+  }
 }
