@@ -147,6 +147,7 @@ class _StartPageState extends State<StartPage> {
             showAdaptiveModalSheet(
               context,
                   (_) => TicketCreationSheet(project: project),
+              enableDrag: false,
             );
           }
       ),

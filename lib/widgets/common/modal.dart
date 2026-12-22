@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-Future showAdaptiveModalSheet(BuildContext context, Widget Function(BuildContext context) builder) async {
+Future showAdaptiveModalSheet(BuildContext context, Widget Function(BuildContext context) builder, {bool enableDrag = true}) async {
   return showModalBottomSheet(
       isScrollControlled: true,
       useRootNavigator: true,
-      // showDragHandle: true,
-      enableDrag: true,
+      showDragHandle: enableDrag ? null : false,
+      enableDrag: enableDrag,
       useSafeArea: true,
       clipBehavior: .none,
       backgroundColor: Colors.transparent,
