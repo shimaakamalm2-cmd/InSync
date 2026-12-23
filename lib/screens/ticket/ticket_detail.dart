@@ -1,27 +1,36 @@
+import 'package:cupertino_native_better/components/alert.dart';
+import 'package:cupertino_native_better/components/popup_menu_button.dart';
+import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/screens/project/members/member_preview.dart';
 import 'package:insync/screens/project/project_detail.dart';
+import 'package:insync/screens/ticket/edit_ticket.dart';
+import 'package:insync/services/ticket_service.dart';
+import 'package:insync/services/user_service.dart';
 import 'package:insync/theme/colors.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/model/ticket.dart';
+import 'package:insync/widgets/common/modal.dart';
 import 'package:insync/widgets/common/placeholder_icon.dart';
 import 'package:insync/widgets/profile_stack.dart';
 import 'package:intl/intl.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
 class TicketDetailPage extends StatefulWidget {
-  final Ticket ticket;
-  const TicketDetailPage({super.key, required this.ticket});
+  Ticket ticket;
+
+  TicketDetailPage({super.key, required this.ticket});
 
   @override
   State<StatefulWidget> createState() => TicketDetailPageState();
 }
 
 class TicketDetailPageState extends State<TicketDetailPage> {
-  final DraggableScrollableController _drawerController =
-      DraggableScrollableController();
-  bool _drawerVisible = true;
+
+  TicketService ticketService = TicketService();
+  UserService userService = UserService();
 
   double radius = 0;
   RadialGradient backgroundRadialGradient = RadialGradient(
@@ -32,27 +41,11 @@ class TicketDetailPageState extends State<TicketDetailPage> {
   @override
   void initState() {
     super.initState();
-    _drawerController.addListener(_handleDrawerExtentChange);
     Future.delayed(Duration(microseconds: 1), () {
       setState(() {
         opacity = 1;
       });
     });
-  }
-
-  void _handleDrawerExtentChange() {
-    if (_drawerController.isAttached &&
-        _drawerController.size <= 0.081 &&
-        _drawerVisible) {
-      setState(() => _drawerVisible = false);
-    }
-  }
-
-  @override
-  void dispose() {
-    _drawerController.removeListener(_handleDrawerExtentChange);
-    _drawerController.dispose();
-    super.dispose();
   }
 
   @override
@@ -125,12 +118,53 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                         ),
 
                   actions: [
-                    // NativeLiquidGlassUtils.supportsLiquidGlass ?
-                    // LiquidGlassButton.icon(onPressed: (){}, icon: NativeLiquidGlassIcon.sfSymbol("ellipsis")) :
-                    // IconButton(
-                    //   onPressed: () {},
-                    //   icon: const Icon(CupertinoIcons.ellipsis),
-                    // ),
+                    CNPopupMenuButton.icon(
+                      buttonIcon: CNSymbol('ellipsis', size: 18),
+                      items: [
+                        CNPopupMenuItem(
+                          label: "Edit",
+                          icon: CNSymbol('pencil', size: 18),
+                        ),
+                        CNPopupMenuItem(
+                            label: "Delete",
+                            icon: CNSymbol('trash.fill', size: 18),
+                            isDestructive: true
+                        ),
+                      ],
+                      onSelected: (selection) {
+                        if (selection == 1) {
+                          CNAlert.show<String>(
+                              context: context,
+                              title: 'Delete "${widget.ticket.title}?"',
+                              message: 'Are you sure you want to this Ticker? This action cannot be undone and the ticket cannot be recovered.',
+                              actions: [
+                                CNAlertAction(label: 'Cancel'),
+                                CNAlertAction(label: 'Delete', value: 'confirm', isDestructive: true),
+                              ]
+                          ).then((result) async {
+                            if (result?.value == 'confirm') {
+
+                              userService.getUserbyId(FirebaseAuth.instance.currentUser!.uid).then((value) {
+                                ticketService.deleteTicket(value.orgId, widget.ticket.belongingProject.projId, widget.ticket.ticketId!).then((_) {
+                                  if (context.mounted) Navigator.pop(context);
+                                });
+                              });
+
+                            }
+                          });
+                        } else {
+                          showAdaptiveModalSheet(context, (_) => EditTicketSheet(ticket: widget.ticket, onSave: (edited) {
+                            userService.getUserbyId(FirebaseAuth.instance.currentUser!.uid).then((value) {
+                              ticketService.updateTicket(value.orgId, edited.belongingProject.projId, edited.ticketId!, edited.title, edited.description, edited.priority, edited.dueDate);
+                            });
+                            setState(() {
+                              widget.ticket = edited;
+                            });
+                          }
+                          ));
+                        }
+                      },
+                    )
                   ],
 
                   leadingWidth: 45,
@@ -264,6 +298,7 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                           ),
                         ],
                       ),
+                      widget.ticket.description.isNotEmpty ?
                       InSyncList(
                         title: "Description",
                         padding: .all(0),
@@ -278,7 +313,7 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                             ),
                           ),
                         ],
-                      ),
+                      ) : Container(),
                       InSyncList(
                         padding: .all(0),
                         shrinkWrap: true,
@@ -307,90 +342,6 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                 ],
               ),
             ),
-            // bottomSheet: _drawerVisible ? DraggableScrollableSheet(
-            //   controller: _drawerController,
-            //   expand: false,
-            //   initialChildSize: 0.25,
-            //   minChildSize: 0.08,
-            //   maxChildSize: 0.42,
-            //   snap: true,
-            //   snapSizes: const [0.08, 0.25, 0.42],
-            //   builder: (context, scrollController) => Padding(
-            //     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            //     child: ClipRRect(
-            //       borderRadius: BorderRadius.circular(36),
-            //       child: Container(
-            //         decoration: BoxDecoration(
-            //           color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.55),
-            //           border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-            //           borderRadius: BorderRadius.circular(36),
-            //           backgroundBlendMode: BlendMode.luminosity,
-            //           boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 18)],
-            //         ),
-            //         child: SafeArea(
-            //           top: false,
-            //           child: ListView(
-            //             controller: scrollController,
-            //             padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-            //             children: [
-            //           Center(
-            //             child: Container(
-            //               width: 64,
-            //               height: 5,
-            //               decoration: BoxDecoration(color: Colors.white70, borderRadius: BorderRadius.circular(8)),
-            //             ),
-            //           ),
-            //           const SizedBox(height: 18),
-            //         Row(
-            //           children: [
-            //             Expanded(
-            //               child: FilledButton(
-            //                 onPressed: () {},
-            //                 style: FilledButton.styleFrom(
-            //                   backgroundColor: InSyncColors.mediumPriority,
-            //                   foregroundColor: Colors.white,
-            //                   padding: const EdgeInsets.symmetric(vertical: 18),
-            //                 ),
-            //                 child: const Text('Mark Complete'),
-            //               ),
-            //             ),
-            //             const SizedBox(width: 12),
-            //             Expanded(
-            //               child: OutlinedButton(
-            //                 onPressed: () {},
-            //                 style: OutlinedButton.styleFrom(
-            //                   padding: const EdgeInsets.symmetric(vertical: 18),
-            //                 ),
-            //                 child: const Text('Request extension'),
-            //               ),
-            //             ),
-            //           ],
-            //         ),
-            //             ],
-            //           ),
-            //         ),
-            //       ),
-            //     ),
-            //   ),
-            // ) : Padding(
-            //   padding: const EdgeInsets.only(bottom: 8),
-            //   child: Align(
-            //     alignment: Alignment.bottomCenter,
-            //     heightFactor: 1,
-            //     child: IconButton.filledTonal(
-            //       tooltip: 'Show ticket actions',
-            //       onPressed: () => setState(() => _drawerVisible = true),
-            //       icon: const Icon(Icons.keyboard_arrow_up_rounded),
-            //     ),
-            //   ),
-            // ),
-            // bottomNavigationBar: SafeArea(
-            //   top: false,
-            //   child: Padding(
-            //     padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            //     child: AppNavBar(onTabChange: (_) {}),
-            //   ),
-            // ),
           ),
         ],
       ),

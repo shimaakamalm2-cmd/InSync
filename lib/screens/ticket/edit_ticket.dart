@@ -72,19 +72,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
     }
 
     final t = widget.ticket;
-    final edited = Ticket(
-      t.ticketId,
-      t.belongingProject,
-      priority,
-      title,
-      _description.text.trim(),
-      dueDate,
-      DateTime.now(),
-      t.creationDate,
-      t.assignedBy,
-      assignedTo,
-      t.isConfirmed,
-    );
+    final edited = Ticket(t.ticketId, t.belongingProject, priority, title, _description.text.trim(), dueDate, DateTime.now(), t.creationDate, t.assignedBy, assignedTo, t.isConfirmed,);
 
     setState(() => _busy = true);
     try {
@@ -98,8 +86,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
       return;
     }
 
-    t
-      ..title = edited.title
+    t..title = edited.title
       ..description = edited.description
       ..dueDate = edited.dueDate
       ..priority = edited.priority
@@ -161,7 +148,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
     );
 
     return ConstrainedBox(
-      constraints: .tightForFinite(height: 685),
+      constraints: widget.onRemove != null ? .tightForFinite(height: 685) : .tightForFinite(height: 590),
       child: Container(
         decoration: BoxDecoration(borderRadius: .all(.circular(35))),
         clipBehavior: .hardEdge,
@@ -181,7 +168,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
               padding: .only(bottom: 2),
               child: GlassFriendlyBoundary(
                 child: Text(
-                  "Edit",
+                  'Edit "${_title.text}"',
                   style: .new(fontWeight: .bold, fontSize: 23),
                 ),
               ),
@@ -386,6 +373,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
               const SizedBox(height: 20),
 
               // Remove button
+              widget.onRemove != null ?
               Material(
                 color: Theme.of(context).colorScheme.secondaryContainer,
                 borderRadius: BorderRadius.circular(80),
@@ -404,7 +392,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
                     ),
                   ),
                 ),
-              ),
+              ) : Container(),
             ],
           ),
         ),

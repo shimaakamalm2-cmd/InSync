@@ -79,7 +79,7 @@ class _ProjectEditSheetState extends State<ProjectEditSheet> {
     if (_isSaving) return; // ignore double taps
 
     final name = _nameController.text.trim();
-    final description = _descriptionController.text.trim();
+    _descriptionController.text.trim();
 
     if (name.isEmpty) {
       _showError("Please enter a project name.");

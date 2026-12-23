@@ -309,6 +309,7 @@ class TicketService {
       'dueDate': dueDate == null ? null : Timestamp.fromDate(dueDate),
       'lastUpdated': Timestamp.now(),
     });
+
     ticketsChanged.value++;
   }
 
