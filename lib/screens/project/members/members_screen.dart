@@ -34,7 +34,7 @@ class _MembersScreenState extends State<MembersScreen> {
 
   late final Future<ColorScheme> _backgroundColors =
       ColorScheme.fromImageProvider(
-        provider: Image.asset('assets/images/logo.png').image,
+        provider: widget.project.imageUrl != null ? Image.network(widget.project.imageUrl!).image : Image.asset('assets/images/placeholder_narcissist_2.png').image,
         brightness: .dark,
       );
 

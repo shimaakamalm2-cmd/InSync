@@ -3,7 +3,9 @@ import 'package:cupertino_native_better/components/popup_menu_button.dart';
 import 'package:cupertino_native_better/components/tab_bar.dart';
 import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:insync/in_sync_icons.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/services/project_service.dart';
 import 'package:insync/services/user_service.dart';
@@ -40,49 +42,60 @@ class _AppNavBarState extends State<AppNavBar> {
   bool createTicketEnabled = false;
 
   @override
+  void dispose() {
+    super.dispose();
+    ProjectService.projectsChanged.removeListener(_loadProjects);
+  }
+
+  @override
   void initState() {
     super.initState();
+    _loadProjects();
+    ProjectService.projectsChanged.addListener(_loadProjects);
+  }
 
+  void _loadProjects() {
     userService.getUserbyId(FirebaseAuth.instance.currentUser!.uid).then((user) {
 
-      projectService.getProjectsListener(user.orgId).then((stream) {
-        stream.listen((event) {
-          
-          for (var document in event.docChanges) {
-
-            DocumentSnapshot<Map<String, dynamic>> data = document.doc;
-
-            if (document.type == .added) {
-
-              projects.add(Project.fromMap(data.data()!, data.id));
-              projectEntries.add(
-                CNPopupMenuItem(label: document.doc.get('name')),
-              );
-            } else if (document.type == .removed) {
-              projectEntries.removeWhere((item) => item.label == document.doc.get('name'));
-              projects.removeWhere((project) => project.projId == document.doc.id);
-            }
-          }
-          setState(() {});
-        });
-      });
-
-      // projectService.getAllProjects(user.orgId).then((projects) {
+      // projectService.getProjectsListener(user.orgId).then((stream) {
+      //   stream.listen((event) {
       //
-      //   this.projects = projects;
-      //   for (var project in projects) {
-      //     if (kDebugMode) print(project.name);
-      //     projectEntries.add(CNPopupMenuItem(
-      //         label: project.name
-      //     ));
-      //     setState(() {
-      //       createTicketEnabled = true;
-      //     });
-      //   }
-      // }).onError((error, stackTrace) {
-      //   print(error);
-      //   print(stackTrace);
+      //     for (var document in event.docChanges) {
+      //
+      //       DocumentSnapshot<Map<String, dynamic>> data = document.doc;
+      //
+      //       if (document.type == .added) {
+      //
+      //         projects.add(Project.fromMap(data.data()!, data.id));
+      //         projectEntries.add(
+      //           CNPopupMenuItem(label: document.doc.get('name')),
+      //         );
+      //       } else if (document.type == .removed) {
+      //         projectEntries.removeWhere((item) => item.label == document.doc.get('name'));
+      //         projects.removeWhere((project) => project.projId == document.doc.id);
+      //       }
+      //     }
+      //     setState(() {});
+      //   });
       // });
+
+      projectService.getProjectsForUser(user).then((projects) {
+
+        this.projects = projects;
+        projectEntries.clear();
+        for (var project in projects) {
+          if (kDebugMode) print(project.name);
+          projectEntries.add(CNPopupMenuItem(
+              label: project.name
+          ));
+          setState(() {
+            createTicketEnabled = true;
+          });
+        }
+      }).onError((error, stackTrace) {
+        print(error);
+        print(stackTrace);
+      });
     });
   }
 
@@ -122,11 +135,14 @@ class _AppNavBarState extends State<AppNavBar> {
     return NativeLiquidGlassUtils.supportsLiquidGlass
         ? CNTabBar(
           items: [
-            CNTabBarItem(label: 'Home', icon: CNSymbol('house.fill')),
+            CNTabBarItem(label: 'Home',
+              icon: CNSymbol('house.fill'),
+              // imageAsset: CNImageAsset('assets/images/logo_mono.svg', size: 10)
+            ),
             CNTabBarItem(
               label: 'Ticket',
               icon: CNSymbol('ticket.perforated.fill'),
-              // customIcon: TicketIcon.ticket
+              // imageAsset: CNImageAsset('assets/images/ticket.svg')
             ),
             CNTabBarItem(label: 'Projects', icon: CNSymbol('app.shadow')),
             CNTabBarItem(
@@ -159,7 +175,7 @@ class _AppNavBarState extends State<AppNavBar> {
             if (path.isEmpty) return;
             switch (path.first) {
               case 0:
-                widget.onAddTicket?.call(projects[index]);
+                widget.onAddTicket?.call(projects[projectEntries.length - index]);
               case 1:
                 widget.onCreateProject?.call();
             }

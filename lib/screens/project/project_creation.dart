@@ -11,7 +11,7 @@ import 'package:insync/screens/project/members/add_member.dart'
 import 'package:insync/theme/colors.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
-import 'package:insync/screens/project/dashed_circle.dart';
+import 'package:insync/screens/project/image_editor.dart';
 import 'package:insync/screens/project/members/member_preview.dart'
     show profileImageProvider;
 import 'package:insync/services/project_service.dart';
@@ -199,7 +199,7 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
               children: [
                 //const SizedBox(height: 15),
                 Center(
-                  child: DashedCircle(
+                  child: ImageEditor(
                     onPicked: (file) => setState(() => _projectImage = file),
                     onRemove: () => setState(() => _projectImage = null),
                   ),
