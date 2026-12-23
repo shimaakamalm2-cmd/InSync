@@ -75,6 +75,7 @@ class MeetingService {
         transaction.set(ticketsRef.doc(ticket['ticketId'] as String), ticket);
       }
     });
+    TicketService.ticketsChanged.value++;
   }
 
   //---------------

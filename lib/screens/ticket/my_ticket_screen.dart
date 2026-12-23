@@ -1,13 +1,18 @@
 import "package:cupertino_native_better/components/popup_menu_button.dart";
 import "package:cupertino_native_better/style/sf_symbol.dart";
 import "package:cupertino_ui/cupertino_ui.dart";
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:insync/model/project.dart";
 import "package:insync/model/ticket.dart";
 import "package:insync/model/user.dart";
 import "package:insync/screens/fallbacks/empty_fallback.dart";
+import "package:insync/screens/fallbacks/load_error_fallback.dart";
+import "package:insync/services/ticket_service.dart";
+import "package:insync/services/user_service.dart";
 import "package:insync/widgets/common/app_bar.dart";
 import "package:insync/widgets/common/insync_list.dart";
+import "package:insync/widgets/common/insync_logo_spinner.dart";
 import "package:insync/widgets/tickets/sorting_tickets.dart";
 import "package:insync/widgets/tickets/buildSection.dart";
 import "package:insync/widgets/calendar_carousel.dart";
@@ -26,14 +31,44 @@ String sortLabel = 'Alphabetically';
 //int _selectedCalIndex = 0;
 
 class _MyTicketScreenState extends State<MyTicketScreen> {
-  late final List<Ticket> tickets = getSampleTickets();
   DateTime? _selectedDate; // null = show all
   int _selectedCalIndex = -1;
-  // late Future<List<Ticket>> _tickets = TicketService.getSignedInTickets();
 
-  // void _reloadTickets() {
-  //   setState(() => _tickets = TicketService.getSignedInTickets());
-  // }
+  final UserService _userService = UserService();
+  final TicketService _ticketService = TicketService();
+
+  late Future<List<Ticket>> _tickets = _load();
+
+  @override
+  void initState() {
+    super.initState();
+    TicketService.ticketsChanged.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    TicketService.ticketsChanged.removeListener(_reload);
+    super.dispose();
+  }
+
+  Future<List<Ticket>> _load() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return []; //not logged in yet , nothing to load
+    final user = await _userService.getUserbyId(uid);
+    return _ticketService.getMyTickets(user.orgId, uid);
+  }
+
+  Future<void> _reload() async {
+    final next = _load();
+    setState(() {
+      _tickets = next;
+    });
+    try {
+      await next;
+    } catch (_) {
+      //the FutureBuilder shows the error
+    }
+  }
 
   Widget _buildFilterMenu(BuildContext context) {
     return NativeLiquidGlassUtils.supportsLiquidGlass
@@ -90,11 +125,11 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
                 child: Text('Priority'),
               ),
               const PopupMenuItem<String>(
-                value: 'Alphabetical',
+                value: 'Alphabetically',
                 child: Text('Alphabetical'),
               ),
               const PopupMenuItem<String>(
-                value: 'by Project',
+                value: 'By project',
                 child: Text('Project'),
               ),
             ],
@@ -103,27 +138,30 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
 
   @override
   Widget build(BuildContext context) {
-    //   return FutureBuilder(
-    //     future: _tickets,
-    //     builder: (context, snapshot) {
-    //       final tickets = snapshot.data;
-    //       if (tickets != null) return _buildTickets(context, tickets);
-    //       return Scaffold(
-    //         appBar: InSyncAppBar(title: 'My Tickets'),
-    //         body: Center(
-    //           child: snapshot.hasError
-    //               ? TextButton(
-    //                   onPressed: _reloadTickets,
-    //                   child: const Text('Could not load tickets. Retry'),
-    //                 )
-    //               : const CircularProgressIndicator(),
-    //         ),
-    //       );
-    //     },
-    //   );
-    // }
+    return Scaffold(
+      // extendBodyBehindAppBar: true,
+      extendBody: true,
+      appBar: InSyncAppBar(title: 'My Tickets'),
+      body: FutureBuilder<List<Ticket>>(
+        future: _tickets,
+        builder: (context, snapshot) {
+          final tickets = snapshot.data;
+          if (tickets != null) return _buildTickets(context, tickets);
+          if (snapshot.hasError && snapshot.connectionState == .done) {
+            debugPrint('Load my tickets failed: ${snapshot.error}');
+            return LoadErrorFallback(
+              text: "Couldn't load your tickets.",
+              onRetry: _reload,
+            );
+          }
+          return const InSyncLogoSpinner();
+        },
+      ),
+    );
+  }
 
-    // Widget _buildTickets(BuildContext context, List<Ticket> tickets) {
+  Widget _buildTickets(BuildContext context, List<Ticket> allTickets) {
+    final tickets = allTickets.where((ticket) => !ticket.isDone).toList();
     // sorting the tickets
     final visibleTickets = _selectedDate == null
         ? tickets
@@ -136,11 +174,10 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
     final groupedProjectTickets = TicketSorting.groupByProjectName(
       sortedTickets,
     );
-    return Scaffold(
-      // extendBodyBehindAppBar: true,
-      extendBody: true,
-      appBar: InSyncAppBar(title: 'My Tickets'),
-      body: CustomScrollView(
+    return RefreshIndicator(
+      onRefresh: _reload,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         /** Replaced with a SizedBox as adding a padding
          * to the list view causes it to completely
          * ignore the app bar
@@ -205,10 +242,6 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
                   ),
 
                   const SizedBox(height: 10),
-
-                  // if (tickets.isEmpty)
-                  //   const Text('No assigned tickets')
-                  // else if (sortLabel == 'By priority')
 
                   if (sortLabel == 'By priority')
                   //... refer to the grouped tickets (high, medium, low)

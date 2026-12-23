@@ -5,9 +5,8 @@ class TicketSorting {
   static List<Ticket> sortTickets(List<Ticket> tickets, String sortType) {
     final sortedTickets = List<Ticket>.from(tickets);
 
-//sorting will be alphabetical for all at first, then by priority, then by project( not implemented yet)
     switch (sortType) {
-      case 'by Priority':
+      case 'By priority':
         sortedTickets.sort(
           (a, b) => a.priority.index.compareTo(b.priority.index),
         );
@@ -17,7 +16,7 @@ class TicketSorting {
           (a, b) => a.title.compareTo(b.title),
         );
         break;
-      case 'by Project':
+      case 'By project':
         sortedTickets.sort(
           (a, b) => a.belongingProject.name.compareTo(
             b.belongingProject.name,
@@ -38,10 +37,42 @@ class TicketSorting {
       Priority.high: tickets.where((ticket) => ticket.priority == Priority.high).toList(),
       Priority.medium: tickets.where((ticket) => ticket.priority == Priority.medium).toList(),
       Priority.low: tickets.where((ticket) => ticket.priority == Priority.low).toList(),
-      Priority.undetermined: tickets.where((ticket) => ticket.priority == Priority.low).toList(),
+      Priority.undetermined: tickets.where((ticket) => ticket.priority == Priority.undetermined).toList(),
     };
   }
-    // Group tickets by project name
+
+  // open tickets , highest priority first then the closest due date
+  static List<Ticket> mostUrgent(List<Ticket> tickets) {
+    return tickets.where((ticket) => !ticket.isDone).toList()
+      ..sort((a, b) {
+        final byPriority = a.priority.index.compareTo(b.priority.index);
+        if (byPriority != 0) return byPriority;
+        final dueA = a.dueDate, dueB = b.dueDate;
+        if (dueA == null || dueB == null) {
+          return (dueA == null ? 1 : 0) - (dueB == null ? 1 : 0);
+        }
+        return dueA.compareTo(dueB);
+      });
+  }
+
+  // done tickets that were last updated after [since]
+  static List<Ticket> closedSince(List<Ticket> tickets, DateTime since) {
+    return tickets
+        .where((ticket) => ticket.isDone && ticket.lastUpdated.isAfter(since))
+        .toList();
+  }
+
+  // calendar days between [from] and the due date , negative when overdue
+  // utc so a daylight saving change does not make a day shorter
+  static int? daysUntilDue(Ticket ticket, DateTime from) {
+    final due = ticket.dueDate;
+    if (due == null) return null;
+    return DateTime.utc(due.year, due.month, due.day)
+        .difference(DateTime.utc(from.year, from.month, from.day))
+        .inDays;
+  }
+
+  // Group tickets by project name
   static Map<String, List<Ticket>> groupByProjectName(
     List<Ticket> tickets,
   ) {

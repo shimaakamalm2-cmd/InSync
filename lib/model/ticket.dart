@@ -19,10 +19,13 @@ class Ticket {
   UserModel assignedBy;
   List<UserModel> assignedTo;
   bool isConfirmed;
+  String status; // todo -> inProgress -> done
 
   Ticket(this.ticketId, this.belongingProject, this.priority, this.title,
       this.description, this.dueDate, this.lastUpdated, this.creationDate,
-      this.assignedBy, this.assignedTo ,this.isConfirmed);
+      this.assignedBy, this.assignedTo ,this.isConfirmed, {this.status = 'todo'});
+
+    bool get isDone => status == 'done';
 
     String get priorityText => priority.priorityText;  
 

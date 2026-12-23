@@ -9,6 +9,10 @@ class TicketService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final ProjectService _projectService = ProjectService();
 
+  //bumped every time tickets are saved , edited or deleted ,
+  //the home and my tickets tabs listen to it to reload
+  static final ValueNotifier<int> ticketsChanged = ValueNotifier(0);
+
   //helper that points to the tickets subcollection of a project
   //organizations/{orgId}/projects/{projId}/tickets
   CollectionReference<Map<String, dynamic>> _ticketsRef(
@@ -56,6 +60,7 @@ class TicketService {
       assignedBy,
       assignedTo,
       data['isConfirmed'] ?? false,
+      status: data['status'] as String? ?? 'todo',
     );
   }
 
@@ -117,6 +122,7 @@ class TicketService {
       ),
     );
 
+    ticketsChanged.value++;
     await _projectService.recalculateProgression(orgId, projId);
     return ticketRef.id;
   }
@@ -165,6 +171,7 @@ class TicketService {
     for (final (index, ticket) in tickets.indexed) {
       ticket.ticketId = ids[index];
     }
+    ticketsChanged.value++;
     await _projectService.recalculateProgression(orgId, projId);
   }
 
@@ -199,37 +206,35 @@ class TicketService {
   };
 
   //---------------
-  //gets every ticket assigned to this user from all projects
-  //collectionGroup searches every "tickets" subcollection at once
+  //gets every ticket assigned to this user from all the projects of the org
   //only confirmed tickets , the unconfirmed ones are still waiting for review
-  // static Future<List<Ticket>> getSignedInTickets() async {
-  //   final uid = FirebaseAuth.instance.currentUser?.uid;
-  //   if (uid == null) return [];
-  //   return TicketService().getMyTickets(uid);
-  // }
-
-  Future<List<Ticket>> getMyTickets(String uid) async {
-    final result = await _db
-        .collectionGroup('tickets')
-        .where('assignedToIds', arrayContains: uid)
-        .where('isConfirmed', isEqualTo: true)
-        .get();
+  //asks each project separately , a collectionGroup query would need
+  //an index that has to be deployed to firestore first
+  Future<List<Ticket>> getMyTickets(String orgId, String uid) async {
+    final projects = await _projectService.getAllProjects(orgId);
+    final results = await Future.wait(
+      projects.map(
+        (project) => _ticketsRef(orgId, project.projId)
+            .where('assignedToIds', arrayContains: uid)
+            .get(),
+      ),
+    );
 
     final usersCache = <String, UserModel>{};
-    final projectsCache = <String, Project>{};
     final List<Ticket> tickets = [];
-
-    for (final doc in result.docs) {
-      //tickets/{ticketId} -> parent is the tickets collection -> its parent is the project doc
-      final projRef = doc.reference.parent.parent!;
-      projectsCache[projRef.path] ??= await _getProject(projRef);
-
-      tickets.add(
-        await _ticketFromDoc(doc, projectsCache[projRef.path]!, usersCache),
-      );
+    for (final (index, result) in results.indexed) {
+      for (final doc in result.docs) {
+        if (doc.data()['isConfirmed'] != true) continue;
+        tickets.add(await _ticketFromDoc(doc, projects[index], usersCache));
+      }
     }
-
     return tickets;
+  }
+
+  //counts the tickets of a project without downloading them
+  Future<int> countProjectTickets(String orgId, String projId) async {
+    final result = await _ticketsRef(orgId, projId).count().get();
+    return result.count ?? 0;
   }
 
   //---------------
@@ -282,6 +287,7 @@ class TicketService {
       projId,
     ).doc(ticketId).update({'status': status, 'lastUpdated': Timestamp.now()});
 
+    ticketsChanged.value++;
     await _projectService.recalculateProgression(orgId, projId);
   }
 
@@ -303,6 +309,7 @@ class TicketService {
       'dueDate': dueDate == null ? null : Timestamp.fromDate(dueDate),
       'lastUpdated': Timestamp.now(),
     });
+    ticketsChanged.value++;
   }
 
   //---------------
@@ -317,6 +324,7 @@ class TicketService {
       'assignedToIds': assignedTo,
       'lastUpdated': Timestamp.now(),
     });
+    ticketsChanged.value++;
   }
 
   //---------------
@@ -331,6 +339,7 @@ class TicketService {
       'isConfirmed': isConfirmed,
       'lastUpdated': Timestamp.now(),
     });
+    ticketsChanged.value++;
   }
 
   //---------------
@@ -342,6 +351,7 @@ class TicketService {
   ) async {
     await _ticketsRef(orgId, projId).doc(ticketId).delete();
 
+    ticketsChanged.value++;
     await _projectService.recalculateProgression(orgId, projId);
   }
 }
