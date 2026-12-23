@@ -553,7 +553,7 @@ Tap a row → `InSyncListItem.onTap` (wired by `TicketListItemBuilder`) → `InS
 
 ### 8.2 iOS configuration
 
-- Bundle ID comes from `ios/BundleConfig.xcconfig`: `BUNDLE_ID = com.ziad.personal.insync`.
+- Bundle ID comes from `ios/BundleConfig.xcconfig`: `BUNDLE_ID = com.ziad.insync`.
 - `Info.plist`: `CFBundleDisplayName = Insync`, scene-based lifecycle (`UIApplicationSceneManifest`, `SceneDelegate.swift`), standard orientations, `CADisableMinimumFrameDurationOnPhone` (ProMotion). No usage-description (permission) keys and no URL schemes.
 - `IPHONEOS_DEPLOYMENT_TARGET` is `15.0` in the **project-level** Debug, Release and Profile configurations, and `27.0` in all three configurations of the **`Runner` app target**. Target settings override project settings, so the app's effective minimum is **iOS 27.0**. That matches the comment in `bottom_nav_bar.dart` saying Liquid Glass needs iOS 27+.
 - App icons are `ios/Runner/AppIcon.icon` and `InSync.icon` (Icon Composer format), plus `Assets.xcassets`.
