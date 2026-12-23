@@ -227,14 +227,8 @@ class _ProjectEditSheetState extends State<ProjectEditSheet> {
                                   ),
                                   const SizedBox(height: 16),
 
-                                  Container(
-                                    decoration: BoxDecoration(
-                                        border: .all(
-                                            width: 3,
-                                            color: Theme.of(context).colorScheme.onSurfaceVariant.withAlpha(40)
-                                        ),
-                                      borderRadius: .all(.circular(30))
-                                    ),
+                                  SizedBox(
+                                    height: 50,
                                     child: ActionTextField(
                                       glassEffect: false,
                                       hint: "Describe what your project is about here",
