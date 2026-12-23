@@ -86,7 +86,7 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                 padding: .symmetric(horizontal: 15),
                 child: AppBar(
                   systemOverlayStyle:
-                      MediaQuery.of(context).platformBrightness == .light
+                      Theme.of(context).brightness == .light
                       ? .dark
                       : .light,
                   automaticallyImplyLeading:

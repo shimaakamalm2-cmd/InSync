@@ -232,7 +232,7 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
                 padding: .symmetric(horizontal: 15),
                 child: AppBar(
                   systemOverlayStyle:
-                      MediaQuery.of(context).platformBrightness == .light
+                      Theme.of(context).brightness == .light
                       ? .dark
                       : .light,
                   automaticallyImplyLeading:

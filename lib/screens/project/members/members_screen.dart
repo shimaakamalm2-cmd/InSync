@@ -158,7 +158,7 @@ class _MembersScreenState extends State<MembersScreen> {
                 child: AppBar(
                   centerTitle: false,
                   backgroundColor: Colors.transparent,
-                  systemOverlayStyle: MediaQuery.of(context).platformBrightness == .light ? .dark : .light,
+                  systemOverlayStyle: Theme.of(context).brightness == .light ? .dark : .light,
                   automaticallyImplyLeading: NativeLiquidGlassUtils.supportsLiquidGlass ? false : true,
                   toolbarHeight: 65,
 
