@@ -1,9 +1,11 @@
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/screens/project/members/member_preview.dart';
+import 'package:insync/screens/project/project_detail.dart';
 import 'package:insync/theme/colors.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/model/ticket.dart';
+import 'package:insync/widgets/common/placeholder_icon.dart';
 import 'package:insync/widgets/profile_stack.dart';
 import 'package:intl/intl.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
@@ -158,10 +160,16 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                             subtext: widget.ticket.belongingProject.description,
                             leadingAccessory: Container(
                               padding: .all(2),
-                              child: Image.asset(
-                                "assets/images/logo.png",
-                                width: 46,
-                                height: 46,
+                              child: widget.ticket.belongingProject.imageUrl != null ? ClipOval(
+                                child: Image.network(
+                                  widget.ticket.belongingProject.imageUrl!,
+                                  width: 46,
+                                  height: 46,
+                                  fit: .cover,
+                                ),
+                              ) : PlaceholderIcon(
+                               width: 26,
+                               height: 26,
                               ),
                             ),
                             trailingAccessory: ExclusionFilter(
@@ -171,6 +179,11 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                                 size: 20,
                               ),
                             ),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => ProjectDetail(project: widget.ticket.belongingProject))
+                              );
+                            },
                           ),
                         ],
                       ),

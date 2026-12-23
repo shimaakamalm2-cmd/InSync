@@ -10,6 +10,7 @@ import 'package:insync/services/user_service.dart';
 import 'package:insync/widgets/common/app_bar.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
+import 'package:insync/widgets/common/placeholder_icon.dart';
 import 'package:insync/widgets/contribution_card.dart';
 import 'package:insync/widgets/tickets/sorting_tickets.dart';
 import 'package:insync/widgets/tickets/ticket_Builder.dart';
@@ -183,7 +184,19 @@ class _HomeScreenState extends State<HomeScreen> {
     int ticketCount,
   ) {
     return InSyncListItem(
+      spacing: 8,
       title: project.name,
+      leadingAccessory: Container(
+        padding: .all(2),
+        child: project.imageUrl != null ? ClipOval(
+          child: Image.network(
+            project.imageUrl!,
+            width: 45,
+            height: 45,
+            fit: .cover,
+          ),
+        ) : PlaceholderIcon(width: 22, height: 22,),
+      ),
       trailingAccessory: ListChevronAccessory(),
       bottomAccessory: Text(
         ticketCount == 1 ? "1 ticket" : "$ticketCount tickets",

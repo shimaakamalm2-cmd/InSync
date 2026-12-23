@@ -1,8 +1,10 @@
 import 'package:cupertino_native_better/cupertino_native.dart'
     hide LiquidGlassContainer;
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/user.dart';
+import 'package:insync/screens/fallbacks/empty_fallback.dart';
 import 'package:insync/screens/project/members/all_members.dart';
 import 'package:insync/services/user_service.dart';
 import 'package:insync/widgets/common/button.dart';
@@ -152,35 +154,38 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
             actionsPadding: const EdgeInsetsDirectional.only(end: 15),
             titleSpacing: 25,
           ),
-          body: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            children: [
+          body: CustomScrollView(
+            // padding: const EdgeInsets.symmetric(horizontal: 15),
+            slivers: [
               if (!isLoading && (hasError || members.isEmpty))
-                Padding(
-                  padding: const EdgeInsets.only(top: 60),
-                  child: Text(
-                    hasError
-                        ? "Couldn't load the organization members."
-                        : "Everyone is already a member.",
-                    textAlign: .center,
-                    style: TextStyle(
-                      color: Colors.grey.withAlpha(150),
-                      fontWeight: .bold,
-                      fontSize: 16,
+              SliverFillRemaining(
+                child: Padding(
+                  padding: .only(bottom: 40),
+                  child: Center(
+                    child: EmptyFallback(
+                      spacing: 10,
+                      icon: Icon(CupertinoIcons.person_fill, size: 73,),
+                      child: Text("No members to add", style: .new(fontSize: 16, fontWeight: .bold),),
                     ),
                   ),
                 ),
-              InSyncList(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                isLoading: isLoading,
-                items: AllMembersContainer.build(
-                  context,
-                  members,
-                  showTrailingAccessory: true,
-                  selectedIds: selectedIds,
-                  onToggle: _toggle,
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const .symmetric(horizontal: 15),
+                  child: InSyncList(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
+                    isLoading: isLoading,
+                    items: AllMembersContainer.build(
+                      context,
+                      members,
+                      showTrailingAccessory: true,
+                      selectedIds: selectedIds,
+                      onToggle: _toggle,
+                    ),
+                  ),
                 ),
               ),
             ],

@@ -18,7 +18,6 @@ import 'package:insync/model/user.dart';
 import 'package:insync/screens/project/members/member_preview.dart';
 import 'package:insync/screens/project/members/members_screen.dart';
 import 'package:insync/screens/project/test_tickets.dart';
-import 'package:insync/screens/ticket/edit_ticket.dart';
 import 'package:insync/screens/ticket/ticket_creation.dart';
 import 'package:insync/services/meeting_service.dart';
 import 'package:insync/services/project_service.dart';
@@ -27,6 +26,7 @@ import 'package:insync/widgets/common/modal.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
 import 'package:insync/widgets/profile_stack_cube.dart';
+import 'package:insync/widgets/tickets/ticket_Builder.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:insync/services/ticket_service.dart';
 
@@ -99,7 +99,7 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
         setState(() {
           widget.project = project!;
           _backgroundColors = ColorScheme.fromImageProvider(
-            provider: project.imageUrl != null ? Image.network(project!.imageUrl!).image : Image.asset('assets/images/placeholder_narcissist_2.png').image,
+            provider: project.imageUrl != null ? Image.network(project.imageUrl!).image : Image.asset('assets/images/placeholder_narcissist_2.png').image,
             brightness: .dark,
           );
         });
@@ -146,39 +146,6 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
           (_) => ProjectEditSheet(project: widget.project),
       enableDrag: false,
     );
-    if (mounted) _reload();
-  }
-
-  //edits / removes a ticket that is already saved in the project
-  Future<void> _editTicket(Ticket ticket) async {
-    final ticketId = ticket.ticketId;
-    if (ticketId == null) return;
-    final orgId = await _orgId;
-    if (!mounted) return;
-
-    await showAdaptiveModalSheet(
-      context,
-      (_) => EditTicketSheet(
-        ticket: ticket,
-        onSave: (edited) async {
-          await ticketService.updateTicket(
-            orgId,
-            widget.project.projId,
-            ticketId,
-            edited.title,
-            edited.description,
-            edited.priority,
-            edited.dueDate,
-          );
-          await ticketService.reassign(orgId, widget.project.projId, ticketId, [
-            for (final user in edited.assignedTo) user.id,
-          ]);
-        },
-        onRemove: () =>
-            ticketService.deleteTicket(orgId, widget.project.projId, ticketId),
-      ),
-    );
-
     if (mounted) _reload();
   }
 
@@ -623,14 +590,12 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
                                 padding: .zero,
                                 shrinkWrap: true,
                                 physics: NeverScrollableScrollPhysics(),
-                                items: (tickets ?? const <Ticket>[]).map((
-                                  ticket,
-                                ) {
-                                  return InSyncListItem(
-                                    title: ticket.title,
-                                    onTap: () => _editTicket(ticket),
-                                  );
-                                }).toList(),
+                                items: TicketListItemBuilder.build(
+                                  context,
+                                  tickets ?? const <Ticket>[],
+                                  showProjectName: false,
+                                  showLeadingImage: false,
+                                ),
                               ),
                             ],
                           ),

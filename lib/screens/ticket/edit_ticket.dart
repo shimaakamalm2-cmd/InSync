@@ -161,7 +161,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
     );
 
     return ConstrainedBox(
-      constraints: .tightForFinite(height: 590),
+      constraints: .tightForFinite(height: 685),
       child: Container(
         decoration: BoxDecoration(borderRadius: .all(.circular(35))),
         clipBehavior: .hardEdge,
