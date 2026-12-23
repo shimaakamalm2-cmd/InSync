@@ -78,7 +78,7 @@ class _StartPageState extends State<StartPage> {
       const ShortcutItem(
         type: 'tickets',
         localizedTitle: 'My Tickets',
-        icon: 'ticket',
+        icon: 'ticket.perforated.fill',
       ),
     ]);
 

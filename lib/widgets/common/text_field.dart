@@ -67,6 +67,7 @@ class ActionTextField extends StatelessWidget {
         maxLines: maxlines,
         style: const TextStyle(
           fontSize: 14,
+          fontFamily: "Inter",
           fontWeight: FontWeight.w600,
           // color: Colors.white,
         ),
@@ -75,6 +76,7 @@ class ActionTextField extends StatelessWidget {
           border: InputBorder.none,
           hintText: hint,
           hintStyle: TextStyle(
+            fontFamily: "Inter",
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: placeholderColor

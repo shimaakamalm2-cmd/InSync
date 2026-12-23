@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/screens/project/project_detail.dart';
 import 'package:insync/widgets/common/insync_list.dart';
+import 'package:insync/widgets/common/placeholder_icon.dart';
 
 class ProjectListItemBuilder {
 
@@ -30,11 +31,11 @@ class ProjectListItemBuilder {
                   height: 60,
                   fit: BoxFit.cover,
                 )
-              : Image.asset(
-                  "assets/images/logo.png",
-                  width: 60,
-                  height: 60,
-                ),
+              : PlaceholderIcon(
+                width: 37,
+                height: 37,
+                strokeWidth: 8,
+              )
         ),
         )
         );

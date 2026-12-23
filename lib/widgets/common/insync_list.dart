@@ -67,6 +67,7 @@ class _InSyncListState extends State<InSyncList> {
                   radius: 800,
                   containedInkWell: true,
                   highlightShape: .rectangle,
+                  borderRadius: .circular(80),
                   
                   splashFactory: InkSparkle.constantTurbulenceSeedSplashFactory,
                   child: BackdropFilter(
@@ -216,7 +217,7 @@ class _InSyncListItemState extends State<InSyncListItem> {
         Padding(
           padding:
               widget.padding ??
-              const EdgeInsets.fromLTRB(15, 15, 15, 15),
+              const EdgeInsets.all(15),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [

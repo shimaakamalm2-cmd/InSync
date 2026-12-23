@@ -4,24 +4,21 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/cupertino_native.dart'
     hide LiquidGlassContainer;
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
-import 'package:insync/screens/project/members/add_member.dart'
-    show AddMemberSheet;
+import 'package:insync/services/user_service.dart';
 import 'package:insync/theme/colors.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
-import 'package:insync/screens/project/dashed_circle.dart';
-import 'package:insync/screens/project/members/member_preview.dart'
-    show profileImageProvider;
+import 'package:insync/screens/project/image_editor.dart';
 import 'package:insync/services/project_service.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
+import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
-import 'package:insync/widgets/common/modal.dart' show showAdaptiveModalSheet;
 import 'package:insync/widgets/common/text_field.dart';
-import 'package:insync/widgets/profile_stack.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 
 class ProjectEditSheet extends StatefulWidget {
 
@@ -34,28 +31,32 @@ class ProjectEditSheet extends StatefulWidget {
 }
 
 class _ProjectEditSheetState extends State<ProjectEditSheet> {
+  
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  final ProjectService _projectService = ProjectService();
-  File? _projectImage;
-  bool _isSaving = false;
-  List<UserModel> _selectedMembers = [];
 
-  //opens the member picker , the picked members are saved with the project
-  Future<void> _pickMembers() async {
-    final selected = await showAdaptiveModalSheet(
-      context,
-          (_) => AddMemberSheet(
-        excludeIds: {for (final u in _selectedMembers) u.id},
-      ),
-    );
-    if (selected is! List<UserModel> || selected.isEmpty || !mounted) return;
-    setState(() => _selectedMembers = [..._selectedMembers, ...selected]);
-  }
+  final ProjectService _projectService = ProjectService();
+  final UserService _userService = UserService();
+  
+  Future<void>? _projectImageLoadFuture;
+  File? _projectImage;
+  
+  final GlobalKey removeButtonKey = GlobalKey();
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
+
+    _projectImageLoadFuture = widget.project.imageUrl != null ? http.get(Uri.parse(widget.project.imageUrl!)).then((value) async {
+      final directory = await getTemporaryDirectory();
+      await Directory('${directory.path}/images/').create(recursive: true);
+      _projectImage = File("${directory.path}/images/${widget.project.projId}.${value.headers['content-type']?.substring(6)}",)..create(recursive: true)..writeAsBytes(value.bodyBytes);
+    }).onError((_,_) {}) : null;
+
+    _nameController.text = widget.project.name;
+    _descriptionController.text = widget.project.description;
+
     _nameController.addListener(() {
       setState(() {});
     });
@@ -74,19 +75,7 @@ class _ProjectEditSheetState extends State<ProjectEditSheet> {
     );
   }
 
-  //reads the logged in user's doc to know his org , dep and role
-  Future<UserModel?> _getCurrentUser() async {
-    final authUser = FirebaseAuth.instance.currentUser;
-    if (authUser == null) return null;
-    final doc = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(authUser.uid)
-        .get();
-    if (!doc.exists) return null;
-    return UserModel.fromMap(doc.data()!, doc.id);
-  }
-
-  Future<void> _saveProject() async {
+  Future<void> _updateProject() async {
     if (_isSaving) return; // ignore double taps
 
     final name = _nameController.text.trim();
@@ -99,34 +88,27 @@ class _ProjectEditSheetState extends State<ProjectEditSheet> {
 
     setState(() => _isSaving = true);
     try {
-      final user = await _getCurrentUser();
+      final user = await _userService.getUserbyId(FirebaseAuth.instance.currentUser!.uid);
       if (!mounted) return;
 
-      if (user == null) {
-        _showError("You need to be logged in to create a project.");
-        return;
-      }
       //only admins and dep heads create projects , employees are added to them
       if (user.role == UserRole.employee) {
         _showError("Only admins and department heads can create projects.");
         return;
       }
 
-      await _projectService.createProject(
+      await _projectService.updateProject(
         user.orgId,
-        name,
-        description,
-        user.depId, // null for the org admin
-        user.id,
-        image: _projectImage,
-        memberIds: [for (final u in _selectedMembers) u.id],
+        widget.project.projId,
+        _nameController.text,
+        _descriptionController.text
       );
       if (!mounted) return;
 
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop();
     } catch (e, st) {
       debugPrint('Create project failed: $e\n$st');
-      if (mounted) _showError("Couldn't create the project. Please try again.");
+      if (mounted) _showError("Failed to update the project.");
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -135,9 +117,12 @@ class _ProjectEditSheetState extends State<ProjectEditSheet> {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: _projectImage == null
-          ? .tightForFinite(height: 460)
-          : .tightForFinite(height: 530),
+      constraints: .tightForFinite(
+        height:
+        MediaQuery.of(context).size.height -
+            MediaQuery.of(context).viewPadding.top -
+            10,
+      ),
       child: Container(
         decoration: BoxDecoration(borderRadius: .all(.circular(35))),
         clipBehavior: .hardEdge,
@@ -157,7 +142,7 @@ class _ProjectEditSheetState extends State<ProjectEditSheet> {
               padding: .only(bottom: 2),
               child: GlassFriendlyBoundary(
                 child: Text(
-                  "Create a Project",
+                    'Edit "${_nameController.text}"',
                   style: .new(fontWeight: .bold, fontSize: 23),
                 ),
               ),
@@ -173,21 +158,19 @@ class _ProjectEditSheetState extends State<ProjectEditSheet> {
                   : NativeLiquidGlassUtils.supportsLiquidGlass
                   ? CNButton.icon(
                 icon: CNSymbol("checkmark", size: 18),
-                onPressed: _saveProject,
+                onPressed: _updateProject,
                 enabled: _nameController.text.isNotEmpty,
                 config: .new(interaction: true, style: .prominentGlass),
               )
                   : IconButton.filled(
                 tooltip: 'Create',
                 icon: const Icon(Icons.check, color: Colors.white),
-                onPressed: _saveProject,
+                onPressed: _updateProject,
               ),
               SizedBox(width: 10),
               GlassButton(
                 SFSymbolName: "xmark",
-                onPressed: _isSaving
-                    ? null
-                    : () {
+                onPressed: _isSaving ? null : () {
                   if (Navigator.canPop(context)) Navigator.of(context).pop();
                 },
               ),
@@ -195,134 +178,130 @@ class _ProjectEditSheetState extends State<ProjectEditSheet> {
             actionsPadding: const EdgeInsetsDirectional.only(end: 15),
             titleSpacing: 25,
           ),
-          body: Padding(
-            padding: .symmetric(horizontal: 15),
-            child: Column(
-              children: [
-                //const SizedBox(height: 15),
-                Center(
-                  child: DashedCircle(
-                    onPicked: (file) => setState(() => _projectImage = file),
-                    onRemove: () => setState(() => _projectImage = null),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                GlassFriendlyBoundary(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16),
-                        child: Text(
-                          "Name",
-                          style: .new(
-                            fontWeight: .bold,
-                            fontSize: 14,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 50,
-                        child: ActionTextField(
-                          glassEffect: false,
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .secondaryContainer,
-                          hint: "Name",
-                          controller: _nameController,
-                          textInputAction: TextInputAction.next,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16),
-                        child: Text(
-                          "Description",
-                          style: .new(
-                            fontWeight: .bold,
-                            fontSize: 14,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 50,
-                        child: ActionTextField(
-                          glassEffect: false,
-                          hint: "Describe what your project is about here",
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .secondaryContainer,
-                          controller: _descriptionController,
-                          textInputAction: TextInputAction.done,
-                          onSubmit: (_) => _saveProject(),
-                        ),
-                      ),
-                      const SizedBox(height: 26),
+          body: FutureBuilder(
+                future: _projectImageLoadFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == .waiting) {
+                    return Center(
+                      child: InSyncLogoSpinner(),
+                    );
+                  } else {
 
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .secondaryContainer,
-                          borderRadius: BorderRadius.circular(25),
-                        ),
-                        child: InkWell(
-                          onTap: _isSaving ? null : _pickMembers,
-                          child: Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Row(
-                              spacing: 5,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.add_circled_solid,
-                                  size: 22,
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    _selectedMembers.isEmpty
-                                        ? "Add Members"
-                                        : "${_selectedMembers.length} Member${_selectedMembers.length == 1 ? '' : 's'}",
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
+                    return ListView(
+                      padding: .fromLTRB(15, 0, 15, 15),
+                      children: [
+                        Column(
+                          children: [
+                            const SizedBox(height: 15),
+                            Center(
+                              child: ImageEditor(
+                                width: 125,
+                                height: 125,
+                                showRemoveButton: false,
+                                imageFile: _projectImage,
+                                onPicked: (file) => setState(() => _projectImage = file),
+                                onRemove: () => setState(() => _projectImage = null),
+                              ),
+                            ),
+                            const SizedBox(height: 15),
+                            GlassFriendlyBoundary(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                        border: .all(
+                                            width: 3,
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant.withAlpha(40)
+                                        ),
+                                        borderRadius: .all(.circular(30))
+                                    ),
+                                    child: ActionTextField(
+                                      glassEffect: false,
+                                      hint: "Name",
+                                      controller: _nameController,
+                                      textInputAction: TextInputAction.next,
                                     ),
                                   ),
-                                ),
-                                ProfileStack(
-                                  children: [
-                                    for (final member in _selectedMembers)
-                                      Image(
-                                        image: profileImageProvider(
-                                          member.profileImageUrl,
+                                  const SizedBox(height: 16),
+
+                                  Container(
+                                    decoration: BoxDecoration(
+                                        border: .all(
+                                            width: 3,
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant.withAlpha(40)
                                         ),
-                                        fit: BoxFit.cover,
-                                      ),
-                                  ],
-                                ),
-                              ],
+                                      borderRadius: .all(.circular(30))
+                                    ),
+                                    child: ActionTextField(
+                                      glassEffect: false,
+                                      hint: "Describe what your project is about here",
+                                      minlines: 6,
+                                      maxlines: 6,
+                                      controller: _descriptionController,
+                                      textInputAction: TextInputAction.done,
+                                      onSubmit: (_) => _updateProject(),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 26),
+
+                                  InSyncList(
+                                    physics: NeverScrollableScrollPhysics(),
+                                    shrinkWrap: true,
+                                    items: [
+                                      InSyncListItem(
+                                        key: removeButtonKey,
+                                        spacing: 0,
+                                        onTap: () async {
+                                          
+                                          final box = removeButtonKey.currentContext?.findRenderObject() as RenderBox?;
+                                          final anchorRect = box == null
+                                              ? null
+                                              : box.localToGlobal(Offset.zero) & box.size;
+                                          
+                                          final result = await CNActionSheet.show<String>(
+                                              context: context,
+                                              title: 'Delete ${widget.project.name}',
+                                              message: 'Are you sure you want to discard this project? This action cannot be undone.',
+                                              anchorRect: anchorRect,
+                                              actions: [
+                                                CNActionSheetAction(label: "Cancel"),
+                                                CNActionSheetAction(
+                                                    label: "Delete",
+                                                    isDestructive: true,
+                                                    value: "confirm"
+                                                ),
+                                              ]
+                                          );
+
+                                          if (result  == "confirm") {
+                                            _projectService.deleteProject((await _userService.getUserbyId(FirebaseAuth.instance.currentUser!.uid)).orgId, widget.project.projId).then((_) {
+                                              if (context.mounted) {
+                                                Navigator.pop(context);
+                                                Navigator.maybePop(context);
+                                              }
+                                            });
+                                          }
+                                        },
+                                        bottomAccessory:
+                                          Text("Remove",
+                                            style: .new(color: InSyncColors.red, fontSize: 16, fontWeight: .w500),
+                                          ),
+                                      )
+                                    ],
+                                  )
+                                ],
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+                      ],
+                    );
+                  }
+                }),
+          )
         ),
-      ),
     );
   }
 }

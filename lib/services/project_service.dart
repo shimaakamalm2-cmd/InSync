@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/user.dart';
@@ -71,29 +70,29 @@ class ProjectService {
 
   //uploads the picture to organizations/{orgId}/projects/{projId}/cover
   //and returns its download url
-Future<String> _uploadProjectImage(
-  String orgId,
-  String projId,
-  File image,
-) async {
-  const cloudName = 'k48odgim';
-  const uploadPreset = 'InSync';
+  Future<String> _uploadProjectImage(
+    String orgId,
+    String projId,
+    File image,
+  ) async {
+    const cloudName = 'k48odgim';
+    const uploadPreset = 'InSync';
 
-  final request = http.MultipartRequest(
-    'POST',
-    Uri.parse('https://api.cloudinary.com/v1_1/$cloudName/image/upload'),
-  )
-    ..fields['upload_preset'] = uploadPreset
-    ..files.add(await http.MultipartFile.fromPath('file', image.path));
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('https://api.cloudinary.com/v1_1/$cloudName/image/upload'),
+    )
+      ..fields['upload_preset'] = uploadPreset
+      ..files.add(await http.MultipartFile.fromPath('file', image.path));
 
-  final response = await http.Response.fromStream(await request.send());
+    final response = await http.Response.fromStream(await request.send());
 
-  if (response.statusCode != 200) {
-    throw Exception('Upload failed: ${response.statusCode} ${response.body}');
+    if (response.statusCode != 200) {
+      throw Exception('Upload failed: ${response.statusCode} ${response.body}');
+    }
+
+    return jsonDecode(response.body)['secure_url'] as String;
   }
-
-  return jsonDecode(response.body)['secure_url'] as String;
-}
 
   //---------------
   // Admins see all organization projects. Other users see their department's projects.
@@ -131,6 +130,8 @@ Future<String> _uploadProjectImage(
     await _projectsRef(orgId)
         .doc(projId)
         .update({'name': name, 'description': description});
+
+    projectsChanged.value++;
   }
 
   //---------------
@@ -152,6 +153,7 @@ Future<String> _uploadProjectImage(
     }
     batch.delete(projRef);
 
+    projectsChanged.value++;
     await batch.commit();
   }
 
@@ -226,6 +228,12 @@ Future<String> _uploadProjectImage(
       .map((doc) => Project.fromMap(doc.data(), doc.id))
       .toList();
  }
+
+  Future<Stream<QuerySnapshot<Map<String, dynamic>>>> getAllProjectsListener(String orgId) async {
+    final snapshot = _projectsRef(orgId);
+
+    return snapshot.snapshots();
+  }
 
   Future<Stream<QuerySnapshot<Map<String, dynamic>>>> getProjectsListener(String orgId) async {
     final snapshot = _projectsRef(orgId);

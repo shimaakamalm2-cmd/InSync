@@ -1,6 +1,6 @@
 
 import 'package:cupertino_native_better/components/action_sheet.dart';
-import 'package:dotted_border/dotted_border.dart';
+import 'package:insync/widgets/common/placeholder_icon.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -90,20 +90,7 @@ class SettingsPage extends StatelessWidget {
                                 subtext: FirebaseAuth.instance.currentUser?.email,
                                 leadingAccessory: Container(
                                     padding: .all(2),
-                                    child: snapshot.data!.profileImageUrl != null ? Image.network(snapshot.data!.profileImageUrl!, width: 46, height: 46) : DottedBorder(
-                                      options: CircularDottedBorderOptions(
-                                        color: Theme.of(context).colorScheme.onSurface,
-                                        strokeWidth: 3,
-                                        dashPattern: [13,11]
-                                      ),
-                                      child: Padding(
-                                        padding: .all(8),
-                                        child: SizedBox(
-                                          width: 28,
-                                          height: 28,
-                                        )
-                                      ),
-                                    )),
+                                    child: snapshot.data!.profileImageUrl != null ? Image.network(snapshot.data!.profileImageUrl!, width: 46, height: 46) : const PlaceholderIcon()),
                               ),
                               InSyncListItem(
                                 key: _logoutKey,

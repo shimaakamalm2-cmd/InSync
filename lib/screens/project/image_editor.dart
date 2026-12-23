@@ -8,17 +8,22 @@ import 'package:image_picker/image_picker.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
 
-class DashedCircle extends StatefulWidget {
+class ImageEditor extends StatefulWidget {
 
   final ValueChanged<File?>? onPicked;
   final VoidCallback? onRemove;
-  const DashedCircle({super.key, this.onPicked, this.onRemove});
+  final File? imageFile;
+  final bool showRemoveButton;
+  final double? width;
+  final double? height;
+
+  const ImageEditor({super.key, this.onPicked, this.onRemove, this.imageFile, this.showRemoveButton = true, this.width, this.height});
 
   @override
-  State<DashedCircle> createState() => _DashedCircleState();
+  State<ImageEditor> createState() => _ImageEditorState();
 }
 
-class _DashedCircleState extends State<DashedCircle> {
+class _ImageEditorState extends State<ImageEditor> {
   File? _projectImage;
 
   String? get SFSymbolName => null;
@@ -31,6 +36,12 @@ class _DashedCircleState extends State<DashedCircle> {
       _projectImage = file;
     });
     widget.onPicked?.call(file);
+  }
+
+  @override
+  void initState() {
+    _projectImage = widget.imageFile;
+    super.initState();
   }
 
   @override
@@ -54,11 +65,11 @@ class _DashedCircleState extends State<DashedCircle> {
                     child: Padding(
                       padding: .all(8),
                       child: ClipOval(
-                        child: Image.file(_projectImage!, width: size, height: size, fit: BoxFit.cover),
+                        child: Image.file(_projectImage!, width: widget.width ?? size, height: widget.height ?? size, fit: BoxFit.cover),
                       ),
                     )
                 ),
-                NativeLiquidGlassUtils.supportsLiquidGlass
+                NativeLiquidGlassUtils.supportsLiquidGlass && widget.showRemoveButton
                     ? CNButton(
                         label: "Remove",
                         config: .new(
@@ -71,12 +82,12 @@ class _DashedCircleState extends State<DashedCircle> {
                           });
                         },
                       )
-                    : FilledButton.icon(
+                    : widget.showRemoveButton ? FilledButton.icon(
                   // onPressed: onPressed,
                   onPressed: null,
                   label: Text("Dismiss"),
                   icon: Icon(Icons.add),
-                )
+                ) : Container()
               ],
             )
           : DottedBorder(

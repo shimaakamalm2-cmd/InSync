@@ -122,7 +122,7 @@ class InSyncAppBarState extends State<InSyncAppBar> {
         if (widget.debugProperties)
 
         NativeLiquidGlassUtils.supportsLiquidGlass ?
-         CNPopupMenuButton.icon(items: [
+           CNPopupMenuButton.icon(items: [
            CNPopupMenuDivider(),
            CNPopupMenuSubmenu(label: "Pages", items: [
              const CNPopupMenuItem(

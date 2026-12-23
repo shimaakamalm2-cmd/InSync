@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:cupertino_native_better/components/alert.dart';
+import 'package:cupertino_native_better/cupertino_native.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
+import 'package:insync/screens/project/project_edit.dart';
 import 'package:insync/theme/colors.dart';
 import 'package:insync/model/meeting.dart';
 import 'package:insync/model/project.dart';
@@ -42,12 +46,14 @@ typedef _DashboardData = ({
   List<Meeting>? meetings, // newest first , null when they could not be read
 });
 
-class _ProjectDetailState extends State<ProjectDetail> {
+class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateMixin {
   TicketService ticketService = TicketService();
   UserService userService = UserService();
   ProjectService projectService = ProjectService();
   MeetingService meetingService = MeetingService();
   double opacity = 0;
+
+  late ColorScheme colorScheme;
 
   late Future<_DashboardData> fetchable;
 
@@ -123,7 +129,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
   Future<void> _editProject(Project project) async {
     await showAdaptiveModalSheet(
       context,
-          (_) => TicketCreationSheet(project: widget.project),
+          (_) => ProjectEditSheet(project: widget.project),
       enableDrag: false,
     );
     if (mounted) _reload();
@@ -155,14 +161,24 @@ class _ProjectDetailState extends State<ProjectDetail> {
     );
     if (mounted) _reload();
   }
+
   late final Future<ColorScheme> _backgroundColors =
       ColorScheme.fromImageProvider(
-        provider: const AssetImage('assets/images/logo.png'),
+        provider: widget.project.imageUrl != null ? Image.network(widget.project.imageUrl!).image : Image.asset('assets/images/placeholder_narcissist_2.png').image,
         brightness: .dark,
       );
 
   @override
+    void dispose() {
+      super.dispose();
+      TicketService.ticketsChanged.removeListener(_reload);
+      ProjectService.projectsChanged.removeListener(_reload);
+    }
+
+  @override
   void initState() {
+    TicketService.ticketsChanged.addListener(_reload);
+    ProjectService.projectsChanged.addListener(_reload);
     super.initState();
 
     fetchable = _load();
@@ -185,6 +201,9 @@ class _ProjectDetailState extends State<ProjectDetail> {
             future: _backgroundColors,
             builder: (context, snapshot) {
               if (snapshot.hasData) {
+
+                colorScheme = snapshot.data!;
+
                 return AnimatedOpacity(
                   opacity: opacity,
                   duration: const Duration(milliseconds: 300),
@@ -262,6 +281,42 @@ class _ProjectDetailState extends State<ProjectDetail> {
                   //ios creates tickets from the tab bar menu , the android
                   //navigation bar has no menu so the project gets a button
                   actions: [
+                    CNPopupMenuButton.icon(
+                      buttonIcon: CNSymbol('ellipsis', size: 18),
+                      items: [
+                        CNPopupMenuItem(
+                          label: "Create Ticket",
+                          icon: CNSymbol('ticket.perforated.fill', size: 18),
+                        ),
+                        CNPopupMenuItem(
+                            label: "Delete",
+                            icon: CNSymbol('trash.fill', size: 18),
+                            isDestructive: true
+                        ),
+                      ],
+                      onSelected: (selection) {
+                        if (selection == 1) {
+                          CNAlert.show<String>(
+                              context: context,
+                              title: 'Delete "${widget.project.name}?"',
+                              message: 'Are you sure you want to this project? This action cannot be undone and the project cannot be recovered.',
+                              actions: [
+                                CNAlertAction(label: 'Cancel'),
+                                CNAlertAction(label: 'Delete', value: 'confirm', isDestructive: true),
+                              ]
+                          ).then((result) async {
+                            if (result?.value == 'confirm') {
+                              projectService.deleteProject(await _orgId, widget.project.projId).then((_) {
+                                if (context.mounted) Navigator.pop(context);
+                              });
+                            }
+                          });
+                        } else {
+                          showAdaptiveModalSheet(context, (_) => TicketCreationSheet(project: widget.project));
+                        }
+                      },
+                    ),
+                    SizedBox(width: 6),
                     if (!NativeLiquidGlassUtils.supportsLiquidGlass)
                       IconButton(
                         tooltip: 'New ticket',
@@ -414,7 +469,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                               ),
                                               Positioned.directional(
                                                 end:
-                                                    (tickets?.length ?? 0) > 10 ? 36 : 48,
+                                                (tickets?.length ?? 0) >= 100 ? 36 : (tickets?.length ?? 0) > 10 ? 46 : 48,
                                                 top:
                                                     (tickets?.length ?? 0) > 10 ? 34 : 32,
                                                 textDirection: .rtl,
@@ -447,7 +502,12 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                                         ),
                                                       ),
                                                     ],
-                                                  ),
+                                                  ).animate(
+                                                    effects: [.new(
+                                                      duration: Duration(milliseconds: 300),
+                                                    )],
+                                                    controller: .new(vsync: this)
+                                                  ).fade(),
                                                 ),
                                               ),
                                             ],
@@ -538,6 +598,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                               _MeetingsTile(
                                 meetings: meetings,
                                 onTap: _openMeeting,
+                                colorScheme: colorScheme,
                               ),
                               InSyncList(
                                 padding: .zero,
@@ -617,8 +678,9 @@ class _TappableTile extends StatelessWidget {
 class _MeetingsTile extends StatelessWidget {
   final List<Meeting>? meetings; // null when they could not be loaded
   final VoidCallback onTap;
+  final ColorScheme colorScheme;
 
-  const _MeetingsTile({required this.meetings, required this.onTap});
+  const _MeetingsTile({required this.meetings, required this.onTap, required this.colorScheme});
 
   @override
   Widget build(BuildContext context) {
@@ -660,7 +722,7 @@ class _MeetingsTile extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              Icon(CupertinoIcons.mic_circle_fill, size: 40, color: colors.primary),
+              Icon(CupertinoIcons.mic_circle_fill, size: 40, color: colorScheme.primary),
               Expanded(
                 child: Column(
                   crossAxisAlignment: .start,

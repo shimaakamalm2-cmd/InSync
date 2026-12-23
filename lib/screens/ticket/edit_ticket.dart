@@ -181,7 +181,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
           ),
 
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(15, 5, 15, 20),
+            padding: const .symmetric(horizontal: 15),
             children: [
               Padding(
                 padding: const EdgeInsets.only(left: 15, bottom: 5),
@@ -218,8 +218,8 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
                       hint: "Description",
                       controller: _description,
                       glassEffect: false,
-                      minlines: 3,
-                      maxlines: showMore ? 12 : 3,
+                      minlines: 5,
+                      maxlines: showMore ? 12 : 5,
                     ),
 
                     Align(
@@ -234,7 +234,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
                           padding: const EdgeInsets.only(
                             right: 15,
                             bottom: 8,
-                            top: 5,
+                            top: 0,
                           ),
                           child: Text(
                             showMore ? "Show less" : "Show more",
@@ -244,10 +244,14 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
                       ),
                     ),
 
-                    Divider(
-                      indent: 15,
-                      endIndent: 15,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ExclusionFilter(
+                      child: Divider(
+                        height: 1,
+                        thickness: 0.5,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .secondaryContainer,
+                      ),
                     ),
 
                     Padding(
@@ -317,16 +321,15 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(80),
                   onTap: widget.onRemove == null || _busy ? null : _remove,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(
-                      child: Text(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                    child: Text(
                         "Remove",
                         style: TextStyle(
-                          color: Colors.red,
+                          color: InSyncColors.red,
                           fontWeight: FontWeight.w600,
+                          fontSize: 16,
                         ),
-                      ),
                     ),
                   ),
                 ),
