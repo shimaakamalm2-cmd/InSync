@@ -38,15 +38,16 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
 
   //opens the member picker , the picked members are saved with the project
   Future<void> _pickMembers() async {
-    final selected = await showAdaptiveModalSheet(
-      context,
-      (_) => AddMemberSheet(
-        excludeIds: {for (final u in _selectedMembers) u.id},
-      ),
-    );
-    if (selected is! List<UserModel> || selected.isEmpty || !mounted) return;
-    setState(() => _selectedMembers = [..._selectedMembers, ...selected]);
-  }
+  final selected = await showAdaptiveModalSheet(
+    context,
+    (_) => AddMemberSheet(
+      initialSelectedIds: {for (final u in _selectedMembers) u.id},
+    ),
+  );
+  // null means the sheet was closed with X, so keep the old selection
+  if (selected is! List<UserModel> || !mounted) return;
+  setState(() => _selectedMembers = selected);
+}
 
   @override
   void initState() {
