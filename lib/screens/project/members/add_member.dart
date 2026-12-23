@@ -14,12 +14,16 @@ import 'package:native_liquid_glass/native_liquid_glass.dart';
 class AddMemberSheet extends StatefulWidget {
   final Set<String> excludeIds;
   final Set<String> initialSelectedIds;
+  final Set<String>? onlyIds; // null = everyone in the org
+  final String title;
 
-  const AddMemberSheet({super.key,
-   this.excludeIds = const {},
-   this.initialSelectedIds = const {}
-   }
-   );
+  const AddMemberSheet({
+    super.key,
+    this.excludeIds = const {},
+    this.initialSelectedIds = const {},
+    this.onlyIds,
+    this.title = "Add Member",
+  });
 
   @override
   State<StatefulWidget> createState() => _AddMemberSheetState();
@@ -47,8 +51,11 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
       if (!mounted) return;
       setState(() {
         members = result
-            .where((u) => !widget.excludeIds.contains(u.id))
-            .toList();
+            .where(
+              (u) =>
+                  !widget.excludeIds.contains(u.id) &&
+                  (widget.onlyIds?.contains(u.id) ?? true),// if onlyIds is null everyone passes , if it has ids only those people pass
+            ).toList();
         isLoading = false;
       });
     } catch (e) {
@@ -97,7 +104,7 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
               padding: .only(bottom: 2),
               child: GlassFriendlyBoundary(
                 child: Text(
-                  "Add Member",
+                  widget.title,
                   style: .new(fontWeight: .bold, fontSize: 23),
                 ),
               ),
@@ -111,7 +118,9 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
                   ),
                   CNPopupMenuItem(
                     label: "Select All",
-                    enabled: members.any((member) => !selectedIds.contains(member.id)),
+                    enabled: members.any(
+                      (member) => !selectedIds.contains(member.id),
+                    ),
                   ),
                 ],
                 buttonIcon: CNSymbol("ellipsis", size: 16),
@@ -130,7 +139,7 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
               ),
               const SizedBox(width: 10),
               //sf symbols only render on ios , android gets a material icon button
-              
+
               GlassButton(
                 SFSymbolName: "xmark",
                 fallbackIcon: Icons.close,
@@ -180,8 +189,8 @@ class _AddMemberSheetState extends State<AddMemberSheet> {
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
             child: ActionButton(
               label: 'Done',
-  
-              onPressed: isLoading || hasError ?  null : _addSelected,
+
+              onPressed: isLoading || hasError ? null : _addSelected,
             ),
           ),
         ),
