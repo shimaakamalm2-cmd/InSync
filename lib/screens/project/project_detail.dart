@@ -352,16 +352,17 @@ class _ProjectDetailState extends State<ProjectDetail> {
                           Column(
                             spacing: 20,
                             children: [
-                              InSyncList(
-                                physics: NeverScrollableScrollPhysics(),
-                                padding: .zero,
-                                shrinkWrap: true,
-                                items: [
-                                  InSyncListItem(
-                                    subtext: widget.project.description,
-                                  ),
-                                ],
-                              ),
+                              if (widget.project.description.isNotEmpty)
+                                InSyncList(
+                                  physics: NeverScrollableScrollPhysics(),
+                                  padding: .zero,
+                                  shrinkWrap: true,
+                                  items: [
+                                    InSyncListItem(
+                                      subtext: widget.project.description,
+                                    ),
+                                  ],
+                                ),
                               GridView.count(
                                 physics: NeverScrollableScrollPhysics(),
                                 shrinkWrap: true,
@@ -413,17 +414,9 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                               ),
                                               Positioned.directional(
                                                 end:
-                                                    (tickets?.length ??
-                                                            0) >
-                                                        10
-                                                    ? 36
-                                                    : 48,
+                                                    (tickets?.length ?? 0) > 10 ? 36 : 48,
                                                 top:
-                                                    (tickets?.length ??
-                                                            0) >
-                                                        10
-                                                    ? 34
-                                                    : 32,
+                                                    (tickets?.length ?? 0) > 10 ? 34 : 32,
                                                 textDirection: .rtl,
                                                 child: ScreenFilter(
                                                   child: Column(
@@ -437,12 +430,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                                           style: .new(
                                                             fontFamily: "SF-Pro-Rounded",
                                                             color:
-                                                                Color.fromARGB(
-                                                                  100,
-                                                                  255,
-                                                                  255,
-                                                                  255,
-                                                                ),
+                                                                Color.fromARGB(100, 255, 255, 255,),
                                                             fontWeight: .bold,
                                                             fontSize: 36,
                                                           ),
@@ -453,12 +441,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                                         style: .new(
                                                           fontFamily:
                                                               "SF-Pro-Rounded",
-                                                          color: Color.fromARGB(
-                                                            100,
-                                                            255,
-                                                            255,
-                                                            255,
-                                                          ),
+                                                          color: Color.fromARGB(100, 255, 255, 255,),
                                                           fontWeight: .bold,
                                                           fontSize: 12,
                                                         ),
@@ -519,7 +502,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                             child: members.isEmpty
                                                 ? Icon(
                                                     CupertinoIcons.person_2,
-                                                    size: 40,
+                                                    size: 50,
                                                     color: Theme.of(context)
                                                         .colorScheme
                                                         .onSurfaceVariant,
@@ -541,10 +524,10 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                           ),
                                         ),
                                         Text(
-                                          "${members.length.toString().padLeft(2, '0')} Member${members.length == 1 ? '' : 's'}",
+                                          "${members.isEmpty ? 'No' : members.length} Member${members.length == 1 ? '' : 's'}",
                                           style: .new(
                                             fontWeight: .w500,
-                                            fontSize: 13,
+                                            fontSize: 14,
                                           ),
                                         ),
                                       ],
@@ -575,11 +558,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
                       );
                     }
 
-                    final stateKey = snapshot.hasError
-                        ? 'error'
-                        : snapshot.hasData
-                        ? 'data'
-                        : 'loading';
+                    final stateKey = snapshot.hasError ? 'error' : snapshot.hasData ? 'data' : 'loading';
                     return AnimatedSwitcher(
                       switchInCurve: Curves.easeInOutExpo,
                       switchOutCurve: Curves.easeInOut,
@@ -650,7 +629,7 @@ class _MeetingsTile extends StatelessWidget {
     return _TappableTile(
       onTap: onTap,
       height: null,
-      padding: .fromLTRB(15, 12, 12, 15),
+      padding: .fromLTRB(12, 12, 12, 12),
       child: Column(
         crossAxisAlignment: .start,
         spacing: 8,
@@ -668,6 +647,15 @@ class _MeetingsTile extends StatelessWidget {
                 size: 16,
               ),
             ],
+          ),
+          ExclusionFilter(
+            child: Divider(
+              height: 1,
+              thickness: 0.5,
+              color: Theme.of(context)
+                  .colorScheme
+                  .secondaryContainer,
+            ),
           ),
           Row(
             spacing: 12,

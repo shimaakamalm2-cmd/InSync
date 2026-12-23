@@ -1,7 +1,9 @@
 import 'package:cupertino_native_better/components/tab_bar.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:inspire_blur/inspire_blur.dart';
+import 'package:insync/screens/auth-screens/onboarding_screen.dart';
 import 'package:insync/theme/colors.dart';
 import 'package:insync/firebase_options.dart';
 import 'package:insync/screens/start_page.dart';
@@ -112,7 +114,7 @@ class MyApp extends StatelessWidget {
       ),
 
       navigatorObservers: [LiquidGlassNavigatorObserver(), CNTabBarRouteObserver()],
-      home: StartPage(),
+      home: FirebaseAuth.instance.currentUser != null ? StartPage() : OnboardingScreen(),
     );
   }
 }

@@ -14,7 +14,7 @@ class EmptyFallback extends StatelessWidget {
   EmptyFallback({super.key, this.child, this.icon, this.spacing = 20}) {
     if (icon != null) icon = Icon(icon?.icon, color: Colors.grey.withAlpha(_defaultAlpha), size: icon?.size,);
     if (child is Text) {
-      child = Text((child as Text).data ?? _defaultPlaceHolderText, style: TextStyle(color: Colors.grey.withAlpha(_defaultAlpha)), textAlign: .center,);
+      child = Text((child as Text).data ?? _defaultPlaceHolderText, style: TextStyle(color: Colors.grey.withAlpha(_defaultAlpha)).merge((child as Text).style), textAlign: .center);
     }
   }
 

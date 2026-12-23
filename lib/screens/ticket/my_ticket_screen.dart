@@ -1,9 +1,11 @@
 import "package:cupertino_native_better/components/popup_menu_button.dart";
 import "package:cupertino_native_better/style/sf_symbol.dart";
+import "package:cupertino_ui/cupertino_ui.dart";
 import "package:flutter/material.dart";
 import "package:insync/model/project.dart";
 import "package:insync/model/ticket.dart";
 import "package:insync/model/user.dart";
+import "package:insync/screens/fallbacks/empty_fallback.dart";
 import "package:insync/widgets/common/app_bar.dart";
 import "package:insync/widgets/common/insync_list.dart";
 import "package:insync/widgets/tickets/sorting_tickets.dart";
@@ -40,9 +42,9 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
             buttonStyle: .clearGlass,
             buttonIcon: CNSymbol(
               sortLabel == 'Alphabetically'
-                  ? 'line.3.horizontal.decrease.circle'
+                  ? 'line.3.horizontal.decrease'
                   : 'line.3.horizontal.decrease.circle.fill',
-              size: 15,
+              size: sortLabel == 'Alphabetically' ? 13 : 15,
               mode: .monochrome,
             ),
             items: [
@@ -135,128 +137,139 @@ class _MyTicketScreenState extends State<MyTicketScreen> {
       sortedTickets,
     );
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      // extendBodyBehindAppBar: true,
       extendBody: true,
       appBar: InSyncAppBar(title: 'My Tickets'),
-      body: ListView(
+      body: CustomScrollView(
         /** Replaced with a SizedBox as adding a padding
          * to the list view causes it to completely
          * ignore the app bar
          * when [extendBodyBehindAppBar] is set to true
         **/
         // padding: .only(top: 10),
-        children: [
-          SizedBox(height: 10),
-          CalendarCarousel(
-            selectedIndex: _selectedCalIndex,
-            onSelect: (index, date) {
-              setState(() {
-                _selectedCalIndex = index;
-                _selectedDate = date;
-              });
-            },
-            onDeselect: (index, date) {
-              setState(() {
-                _selectedCalIndex = -1;
-                _selectedDate = null;
-              });
-            },
+        slivers: [
+          const SliverToBoxAdapter(
+            child: SizedBox(height: 10),
           ),
-          ListView(
-            padding: .symmetric(horizontal: 15),
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: .center,
+          SliverToBoxAdapter(
+            child: CalendarCarousel(
+              selectedIndex: _selectedCalIndex,
+              onSelect: (index, date) {
+                setState(() {
+                  _selectedCalIndex = index;
+                  _selectedDate = date;
+                });
+              },
+              onDeselect: (index, date) {
+                setState(() {
+                  _selectedCalIndex = -1;
+                  _selectedDate = null;
+                });
+              },
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const .symmetric(horizontal: 15),
+              child: Column(
                 children: [
-                  Text(
-                    'Tickets Due',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: .center,
                     children: [
                       Text(
-                        "Sorted ${sortLabel.toLowerCase()}",
+                        'Tickets Due',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontSize: 13,
-                          fontWeight: .bold,
+                          color: Theme.of(context).colorScheme.onSurface,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      _buildFilterMenu(context),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: .center,
+                        children: [
+                          Text(
+                            "Sorted ${sortLabel.toLowerCase()}",
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              fontSize: 13,
+                              fontWeight: .bold,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _buildFilterMenu(context),
+                        ],
+                      ),
                     ],
                   ),
+
+                  const SizedBox(height: 10),
+
+                  // if (tickets.isEmpty)
+                  //   const Text('No assigned tickets')
+                  // else if (sortLabel == 'By priority')
+
+                  if (sortLabel == 'By priority')
+                  //... refer to the grouped tickets (high, medium, low)
+                    ...Priority.values.map((priority) {
+                      final priorityTickets = groupedTickets[priority] ?? [];
+
+                      if (priorityTickets.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      //builds each sectu=ion with its level as title
+                      return BuildSection(
+                        title: priority.priorityText,
+                        tickets: TicketListItemBuilder.build(
+                          context,
+                          priorityTickets,
+                        ),
+                      );
+                    })
+                  else if (sortLabel == 'By project')
+                      ...groupedProjectTickets.entries.map((entry) {
+                        return BuildSection(
+                          title: entry.key, //project name
+                          tickets: TicketListItemBuilder.build(
+                            context,
+                            entry.value,
+                          ), //entry val is the list of tickets with that name
+                        );
+                      })
+                    else
+                    //if not sorted by priority, just display the sorted tickets in a single list bas hatkoon alphabetically
+                      InSyncList(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.zero,
+                        items: TicketListItemBuilder.build(context, sortedTickets),
+                      ),
                 ],
               ),
-
-              const SizedBox(height: 10),
-
-              // if (tickets.isEmpty)
-              //   const Text('No assigned tickets')
-              // else if (sortLabel == 'By priority')
-              if (_selectedDate != null)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => setState(() {
-                      _selectedCalIndex = -1;
-                      _selectedDate = null;
-                    }),
-                    child: const Text('Show all'),
+            ),
+          ),
+          if (visibleTickets.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              fillOverscroll: true,
+              child: Padding(
+                padding: const .only(bottom: 125),
+                child: Center(
+                  child: EmptyFallback(
+                    spacing: 0,
+                    icon: Icon(CupertinoIcons.tickets, size: 76,),
+                    child: Text("No tickets due.\n Take a break, you earned it.", style: .new(fontSize: 16, fontWeight: .bold)),
                   ),
                 ),
-
-              if (visibleTickets.isEmpty)
-                const Center(child: Text('No tickets due on this date'))
-              else if (sortLabel == 'By priority')
-                //... refer to the grouped tickets (high, medium, low)
-                ...Priority.values.map((priority) {
-                  final priorityTickets = groupedTickets[priority] ?? [];
-
-                  if (priorityTickets.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
-                  //builds each sectu=ion with its level as title
-                  return BuildSection(
-                    title: priority.priorityText,
-                    tickets: TicketListItemBuilder.build(
-                      context,
-                      priorityTickets,
-                    ),
-                  );
-                })
-              else if (sortLabel == 'By project')
-                ...groupedProjectTickets.entries.map((entry) {
-                  return BuildSection(
-                    title: entry.key, //project name
-                    tickets: TicketListItemBuilder.build(
-                      context,
-                      entry.value,
-                    ), //entry val is the list of tickets with that name
-                  );
-                })
-              else
-                //if not sorted by priority, just display the sorted tickets in a single list bas hatkoon alphabetically
-                InSyncList(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: EdgeInsets.zero,
-                  items: TicketListItemBuilder.build(context, sortedTickets),
-                ),
-            ],
-          ),
-
+              ),
+            ),
+          if (visibleTickets.isNotEmpty || tickets.isNotEmpty)
+            const SliverToBoxAdapter(
+              child: SizedBox(height: 70),
+            )
           // To prevent clipping into the navigation bar at the end of the list
-          const SizedBox(height: 100),
+
         ],
       ),
     );

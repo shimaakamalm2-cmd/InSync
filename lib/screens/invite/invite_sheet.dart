@@ -20,14 +20,6 @@ import '../../theme/colors.dart';
 
 /// Invite page is meant to modally presented
 
-// final List<Department> _sampleDepartments = [
-//   Department(id: 'dep1', name: 'Software Engineering', headId: 'user1'),
-//   Department(id: 'dep2', name: 'Human Resources', headId: 'user2'),
-//   Department(id: 'dep3', name: 'Quality Assurance', headId: null),
-//   Department(id: 'dep4', name: 'Information Technology', headId: 'user3'),
-//   Department(id: 'dep5', name: 'Finance', headId: null),
-// ];
-
 class InvitePage extends StatefulWidget {
   final isModal = false;
 
@@ -91,9 +83,11 @@ class _InvitePageState extends State<InvitePage>
         decoration: BoxDecoration(borderRadius: .all(.circular(35))),
         clipBehavior: .hardEdge,
         child: Scaffold(
-          backgroundColor: MediaQuery.of(context).platformBrightness == .dark ? Theme.of(context).colorScheme.secondaryContainer
-              .withValues(alpha: 1, red: 0.09, green: 0.09, blue: 0.09) : Theme.of(context).colorScheme.secondaryContainer
-              .withValues(alpha: 1, red: 0.86, green: 0.86, blue: 0.86) ,
+          backgroundColor: MediaQuery.of(context).platformBrightness == .dark
+              ? Theme.of(context).colorScheme.secondaryContainer
+              .withValues(alpha: 1, red: 0.09, green: 0.09, blue: 0.09)
+              : Theme.of(context).colorScheme.secondaryContainer
+              .withValues(alpha: 1, red: 0.86, green: 0.86, blue: 0.86),
           appBar: AppBar(
             centerTitle: false,
             backgroundColor: Colors.transparent,
