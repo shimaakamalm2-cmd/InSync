@@ -138,7 +138,7 @@ class _ProjectCreationSheetState extends State<ProjectCreationSheet> {
         decoration: BoxDecoration(borderRadius: .all(.circular(35))),
         clipBehavior: .hardEdge,
         child: Scaffold(
-          backgroundColor: MediaQuery.of(context).platformBrightness == .dark
+          backgroundColor: Theme.of(context).brightness == .dark
               ? Theme.of(context).colorScheme.secondaryContainer
                     .withValues(alpha: 1, red: 0.09, green: 0.09, blue: 0.09)
               : Theme.of(context).colorScheme.secondaryContainer

@@ -58,7 +58,7 @@ class _InviteHistoryState extends State<InviteHistory> {
           extendBody: true,
           extendBodyBehindAppBar: true,
 
-          backgroundColor: MediaQuery.of(context).platformBrightness == .dark ? Theme.of(context).colorScheme.secondaryContainer
+          backgroundColor: Theme.of(context).brightness == .dark ? Theme.of(context).colorScheme.secondaryContainer
               .withValues(alpha: 1, red: 0.09, green: 0.09, blue: 0.09) : Theme.of(context).colorScheme.secondaryContainer
               .withValues(alpha: 1, red: 0.86, green: 0.86, blue: 0.86) ,
           appBar: AppBar(
