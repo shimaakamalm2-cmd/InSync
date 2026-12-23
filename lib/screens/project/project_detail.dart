@@ -77,7 +77,9 @@ class _ProjectDetailState extends State<ProjectDetail> {
 
     final (tickets, members, meetings) = await (
       ticketService.getProjectTickets(orgId, projId),
-      projectService.getMemberIds(orgId, projId).then(userService.getUsersByIds),
+      projectService
+          .getMemberIds(orgId, projId)
+          .then(userService.getUsersByIds),
       meetingsFuture,
     ).wait;
 
@@ -123,7 +125,7 @@ class _ProjectDetailState extends State<ProjectDetail> {
   Future<void> _editProject(Project project) async {
     await showAdaptiveModalSheet(
       context,
-          (_) => TicketCreationSheet(project: widget.project),
+      (_) => TicketCreationSheet(project: widget.project),
       enableDrag: false,
     );
     if (mounted) _reload();
@@ -140,21 +142,28 @@ class _ProjectDetailState extends State<ProjectDetail> {
       context,
       (_) => EditTicketSheet(
         ticket: ticket,
-        onSave: (edited) => ticketService.updateTicket(
-          orgId,
-          widget.project.projId,
-          ticketId,
-          edited.title,
-          edited.description,
-          edited.priority,
-          edited.dueDate,
-        ),
+        onSave: (edited) async {
+          await ticketService.updateTicket(
+            orgId,
+            widget.project.projId,
+            ticketId,
+            edited.title,
+            edited.description,
+            edited.priority,
+            edited.dueDate,
+          );
+          await ticketService.reassign(orgId, widget.project.projId, ticketId, [
+            for (final user in edited.assignedTo) user.id,
+          ]);
+        },
         onRemove: () =>
             ticketService.deleteTicket(orgId, widget.project.projId, ticketId),
       ),
     );
+
     if (mounted) _reload();
   }
+
   late final Future<ColorScheme> _backgroundColors =
       ColorScheme.fromImageProvider(
         provider: const AssetImage('assets/images/logo.png'),
@@ -268,10 +277,10 @@ class _ProjectDetailState extends State<ProjectDetail> {
                         icon: const Icon(Icons.add_task_rounded),
                         onPressed: _openTicketCreation,
                       ),
-                      GlassButton(
-                        SFSymbolName: "pencil",
-                        onPressed: () => _editProject(widget.project),
-                      ),
+                    GlassButton(
+                      SFSymbolName: "pencil",
+                      onPressed: () => _editProject(widget.project),
+                    ),
                   ],
 
                   leadingWidth: 45,
@@ -413,10 +422,12 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                                 ),
                                               ),
                                               Positioned.directional(
-                                                end:
-                                                    (tickets?.length ?? 0) > 10 ? 36 : 48,
-                                                top:
-                                                    (tickets?.length ?? 0) > 10 ? 34 : 32,
+                                                end: (tickets?.length ?? 0) > 10
+                                                    ? 36
+                                                    : 48,
+                                                top: (tickets?.length ?? 0) > 10
+                                                    ? 34
+                                                    : 32,
                                                 textDirection: .rtl,
                                                 child: ScreenFilter(
                                                   child: Column(
@@ -430,7 +441,12 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                                           style: .new(
                                                             fontFamily: "SF-Pro-Rounded",
                                                             color:
-                                                                Color.fromARGB(100, 255, 255, 255,),
+                                                                Color.fromARGB(
+                                                                  100,
+                                                                  255,
+                                                                  255,
+                                                                  255,
+                                                                ),
                                                             fontWeight: .bold,
                                                             fontSize: 36,
                                                           ),
@@ -441,7 +457,12 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                                         style: .new(
                                                           fontFamily:
                                                               "SF-Pro-Rounded",
-                                                          color: Color.fromARGB(100, 255, 255, 255,),
+                                                          color: Color.fromARGB(
+                                                            100,
+                                                            255,
+                                                            255,
+                                                            255,
+                                                          ),
                                                           fontWeight: .bold,
                                                           fontSize: 12,
                                                         ),
@@ -512,11 +533,10 @@ class _ProjectDetailState extends State<ProjectDetail> {
                                                       for (final member
                                                           in members)
                                                         Image(
-                                                          image:
-                                                              profileImageProvider(
-                                                                member
-                                                                    .profileImageUrl,
-                                                              ),
+                                                          image: profileImageProvider(
+                                                            member
+                                                                .profileImageUrl,
+                                                          ),
                                                           fit: BoxFit.cover,
                                                         ),
                                                     ],
@@ -558,16 +578,18 @@ class _ProjectDetailState extends State<ProjectDetail> {
                       );
                     }
 
-                    final stateKey = snapshot.hasError ? 'error' : snapshot.hasData ? 'data' : 'loading';
+                    final stateKey = snapshot.hasError
+                        ? 'error'
+                        : snapshot.hasData
+                        ? 'data'
+                        : 'loading';
                     return AnimatedSwitcher(
                       switchInCurve: Curves.easeInOutExpo,
                       switchOutCurve: Curves.easeInOut,
                       duration: const Duration(milliseconds: 500),
                       reverseDuration: const Duration(milliseconds: 200),
-                      transitionBuilder: (child, animation) => FadeTransition(
-                        opacity: animation,
-                        child: child,
-                      ),
+                      transitionBuilder: (child, animation) =>
+                          FadeTransition(opacity: animation, child: child),
                       child: KeyedSubtree(
                         key: ValueKey(stateKey),
                         child: buildContent(),
@@ -652,15 +674,17 @@ class _MeetingsTile extends StatelessWidget {
             child: Divider(
               height: 1,
               thickness: 0.5,
-              color: Theme.of(context)
-                  .colorScheme
-                  .secondaryContainer,
+              color: Theme.of(context).colorScheme.secondaryContainer,
             ),
           ),
           Row(
             spacing: 12,
             children: [
-              Icon(CupertinoIcons.mic_circle_fill, size: 40, color: colors.primary),
+              Icon(
+                CupertinoIcons.mic_circle_fill,
+                size: 40,
+                color: colors.primary,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: .start,
