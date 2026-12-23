@@ -13,6 +13,13 @@ import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/text_field.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:insync/model/user.dart';
+import 'package:insync/screens/project/members/member_preview.dart'
+    show profileImageProvider;
+import 'package:insync/widgets/common/modal.dart' show showAdaptiveModalSheet;
+import 'package:insync/widgets/profile_stack.dart';
+
 class EditTicketSheet extends StatefulWidget {
   const EditTicketSheet({
     super.key,
@@ -52,9 +59,8 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
   }
 
   void _showError(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      GlassSnackBar(text: text, color: InSyncColors.red),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(GlassSnackBar(text: text, color: InSyncColors.red));
   }
 
   Future<void> _save() async {
@@ -76,7 +82,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
       DateTime.now(),
       t.creationDate,
       t.assignedBy,
-      t.assignedTo,
+      assignedTo,
       t.isConfirmed,
     );
 
@@ -97,7 +103,8 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
       ..description = edited.description
       ..dueDate = edited.dueDate
       ..priority = edited.priority
-      ..lastUpdated = edited.lastUpdated;
+      ..lastUpdated = edited.lastUpdated
+      ..assignedTo = edited.assignedTo;
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -115,6 +122,34 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
       return;
     }
     if (mounted) Navigator.of(context).pop();
+  }
+
+  late List<UserModel> assignedTo = List.of(widget.ticket.assignedTo);
+
+  Future<void> _pickAssignees() async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('organizations')
+          .doc(widget.ticket.assignedBy.orgId)
+          .collection('projects')
+          .doc(widget.ticket.belongingProject.projId)
+          .get();
+      if (!mounted) return;
+
+      final selected = await showAdaptiveModalSheet(
+        context,
+        (_) => AddMemberSheet(
+          title: "Assign To",
+          onlyIds: Set<String>.from(doc.data()?['memberIds'] ?? []),
+          initialSelectedIds: {for (final u in assignedTo) u.id},
+        ),
+      );
+      if (selected is! List<UserModel> || !mounted) return;
+      setState(() => assignedTo = selected);
+    } catch (e) {
+      debugPrint('Load project members failed: $e');
+      if (mounted) _showError("Couldn't load the project members.");
+    }
   }
 
   @override
@@ -170,9 +205,7 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
                 fallbackIcon: Icons.close,
                 size: 17,
                 onPressed: () {
-                  
-                    Navigator.of(context).pop();
-                  
+                  Navigator.of(context).pop();
                 },
               ),
             ],
@@ -309,6 +342,44 @@ class _EditTicketSheetState extends State<EditTicketSheet> {
                       ),
                     ),
                   ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+              Material(
+                color: Theme.of(context).colorScheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(25),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(25),
+                  onTap: _busy ? null : _pickAssignees,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      spacing: 5,
+                      children: [
+                        const Icon(Icons.add_circle, size: 22),
+                        Expanded(
+                          child: Text(
+                            assignedTo.isEmpty
+                                ? "Assign To"
+                                : "${assignedTo.length} Assigned",
+                            style: labelStyle,
+                          ),
+                        ),
+                        ProfileStack(
+                          children: [
+                            for (final member in assignedTo)
+                              Image(
+                                image: profileImageProvider(
+                                  member.profileImageUrl,
+                                ),
+                                fit: BoxFit.cover,
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
 
