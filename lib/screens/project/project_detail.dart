@@ -31,9 +31,9 @@ import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:insync/services/ticket_service.dart';
 
 class ProjectDetail extends StatefulWidget {
-  final Project project;
+  Project project;
 
-  const ProjectDetail({super.key, required this.project});
+  ProjectDetail({super.key, required this.project});
 
   @override
   State<StatefulWidget> createState() => _ProjectDetailState();
@@ -92,8 +92,20 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
     return (tickets: tickets, members: members, meetings: meetings);
   }
 
-  Future<void> _reload() {
+  Future<void> _reload()  {
     final next = _load();
+    _orgId.then((id) {
+      projectService.getProjectById(id, widget.project.projId).then((project) {
+        setState(() {
+          widget.project = project!;
+          _backgroundColors = ColorScheme.fromImageProvider(
+            provider: project.imageUrl != null ? Image.network(project!.imageUrl!).image : Image.asset('assets/images/placeholder_narcissist_2.png').image,
+            brightness: .dark,
+          );
+        });
+      });
+    });
+
     //block body : setState must not return the future
     setState(() {
       fetchable = next;
@@ -170,7 +182,7 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
     if (mounted) _reload();
   }
 
-  late final Future<ColorScheme> _backgroundColors =
+  late Future<ColorScheme> _backgroundColors =
       ColorScheme.fromImageProvider(
         provider: widget.project.imageUrl != null ? Image.network(widget.project.imageUrl!).image : Image.asset('assets/images/placeholder_narcissist_2.png').image,
         brightness: .dark,

@@ -126,10 +126,14 @@ class ProjectService {
     String projId,
     String name,
     String description,
+    File? image
   ) async {
+
+    String? url = image != null ? await _uploadProjectImage(orgId, projId, image) : null;
+
     await _projectsRef(orgId)
         .doc(projId)
-        .update({'name': name, 'description': description});
+        .update({'name': name, 'description': description, 'imageUrl': url});
 
     projectsChanged.value++;
   }

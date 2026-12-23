@@ -101,7 +101,8 @@ class _ProjectEditSheetState extends State<ProjectEditSheet> {
         user.orgId,
         widget.project.projId,
         _nameController.text,
-        _descriptionController.text
+        _descriptionController.text,
+        _projectImage
       );
       if (!mounted) return;
 
