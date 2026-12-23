@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 class MeetingAnalysisService {
   static const _baseUrl = String.fromEnvironment(
     'MEETING_API_URL',
-    defaultValue: 'http://localhost:8000',
+    defaultValue: 'https://aimodule-production.up.railway.app',
   );
 
   Future<MeetingReview> analyze(
