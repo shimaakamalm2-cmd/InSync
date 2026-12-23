@@ -2,9 +2,6 @@
 import 'package:cupertino_native_better/components/action_sheet.dart';
 import 'package:cupertino_native_better/components/alert.dart';
 import 'package:cupertino_native_better/components/pop_up_button.dart';
-import 'package:cupertino_native_better/components/popup_menu_button.dart';
-import 'package:cupertino_native_better/utils/native_context_menu.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:insync/main.dart';
 import 'package:insync/widgets/common/placeholder_icon.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -21,6 +18,8 @@ import 'package:native_liquid_glass/native_liquid_glass.dart' show LiquidGlassCo
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsPage extends StatefulWidget {
+
+  const SettingsPage({super.key});
 
   @override
   State<StatefulWidget> createState() => _SettingsPageState();
