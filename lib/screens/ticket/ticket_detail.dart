@@ -279,7 +279,7 @@ class TicketDetailPageState extends State<TicketDetailPage> {
                                       children: [
                                         for (final member in widget.ticket.assignedTo)
                                           (member.profileImageUrl ?? '').isEmpty
-                                              ? Image.asset( "assets/images/logo.png", fit: BoxFit.cover, )
+                                              ? Image.asset( "assets/images/logo.png", fit: BoxFit.fill, )
                                               : Image(
                                                   image: profileImageProvider( member.profileImageUrl,),
                                                   fit: BoxFit.cover,

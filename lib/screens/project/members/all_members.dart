@@ -3,6 +3,7 @@ import 'package:insync/theme/colors.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/widgets/common/checkbox.dart';
 import 'package:insync/widgets/common/insync_list.dart';
+import 'package:insync/widgets/common/placeholder_icon.dart';
 
 class AllMembersContainer {
   static List<InSyncListItem> build(
@@ -30,7 +31,7 @@ class AllMembersContainer {
             : null,
         leadingAccessory: Container(
           padding: const EdgeInsets.all(2),
-          child: Image.asset("assets/images/logo.png", width: 28, height: 28),
+          child: user.profileImageUrl != null ? ClipOval(child: Image.network(user.profileImageUrl!, width: 38, height: 38, fit: .fill,)) : PlaceholderIcon(width: 15, height: 15),
         ),
       );
     }).toList();

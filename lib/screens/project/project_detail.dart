@@ -447,11 +447,8 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
                                                 fit: .fill,
                                                 'assets/images/simple_ticket.svg',
                                                 colorFilter: .mode(
-                                                  Theme.of(context)
-                                                      .colorScheme
-                                                      .tertiaryContainer
-                                                      .withAlpha(150),
-                                                  .srcIn,
+                                                  Theme.of(context).colorScheme.tertiaryContainer.withAlpha(150),
+                                                      .srcIn,
                                                 ),
                                               ),
                                               Positioned.directional(
@@ -471,8 +468,7 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
                                                               "Unkown",
                                                           style: .new(
                                                             fontFamily: "SF-Pro-Rounded",
-                                                            color:
-                                                                Color.fromARGB(100, 255, 255, 255,),
+                                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                                                             fontWeight: .bold,
                                                             fontSize: 36,
                                                           ),
@@ -483,7 +479,7 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
                                                         style: .new(
                                                           fontFamily:
                                                               "SF-Pro-Rounded",
-                                                          color: Color.fromARGB(100, 255, 255, 255,),
+                                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                                                           fontWeight: .bold,
                                                           fontSize: 12,
                                                         ),
@@ -535,7 +531,7 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
                                             ),
                                             ExclusionFilter(
                                               child: Divider(
-                                                height: 1,
+                                                // height: 1,
                                                 thickness: 0.5,
                                                 color: Theme.of(context)
                                                     .colorScheme
@@ -550,10 +546,7 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
                                                 ? Icon(
                                                     CupertinoIcons.person_2,
                                                     size: 50,
-                                                    color: Theme.of(context)
-                                                        .colorScheme
-                                                        .onSurfaceVariant,
-                                                  )
+                                                    color: Theme.of(context).colorScheme.onSurfaceVariant,)
                                                 : ProfileStackCube(
                                                     children: [
                                                       for (final member
@@ -572,8 +565,9 @@ class _ProjectDetailState extends State<ProjectDetail> with TickerProviderStateM
                                         Text(
                                           "${members.isEmpty ? 'No' : members.length} Member${members.length == 1 ? '' : 's'}",
                                           style: .new(
-                                            fontWeight: .w500,
+                                            fontWeight: .w600,
                                             fontSize: 14,
+                                            color: members.isEmpty ? Theme.of(context).colorScheme.onSurfaceVariant : null
                                           ),
                                         ),
                                       ],
@@ -717,7 +711,7 @@ class _MeetingsTile extends StatelessWidget {
                           : meetings.isEmpty
                           ? "No meetings yet"
                           : "${meetings.length} Meeting${meetings.length == 1 ? '' : 's'}",
-                      style: .new(fontWeight: .bold, fontSize: 16),
+                      style: .new(fontWeight: .w500, fontSize: 16),
                     ),
                     Text(
                       meetings == null

@@ -2,6 +2,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/project/members/member_preview.dart';
+import 'package:insync/widgets/common/placeholder_icon.dart';
 
 class TopContributors extends StatelessWidget {
   final List<UserModel> users;
@@ -45,18 +46,7 @@ class TopContributors extends StatelessWidget {
                         radius: 45,
                         backgroundImage: profileImageProvider(user.profileImageUrl),
                       )
-                    : SizedBox(
-                        width: 90,
-                        height: 90,
-                        child: DottedBorder(
-                          options: const CircularDottedBorderOptions(
-                            color: Colors.white,
-                            strokeWidth: 8,
-                            dashPattern: [20, 15],
-                          ),
-                          child: const SizedBox.expand(),
-                        ),
-                      ),
+                    : PlaceholderIcon(height: 65, width: 65),
 
                 Text(
                   user.name.split(' ').first,

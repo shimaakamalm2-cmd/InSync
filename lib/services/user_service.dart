@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:insync/model/user.dart';
 
 import 'dart:convert';
@@ -8,6 +9,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 
 class UserService {
+
+  static final ValueNotifier<int> userChanged = ValueNotifier(0);
 
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
@@ -58,6 +61,7 @@ Future<String> _uploadProfileImage(File image) async {
     throw Exception('Upload failed: ${response.statusCode} ${response.body}');
   }
 
+  userChanged.value++;
   return jsonDecode(response.body)['secure_url'] as String;
 }
 
