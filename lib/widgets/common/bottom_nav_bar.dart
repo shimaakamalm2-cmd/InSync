@@ -1,20 +1,21 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/components/popup_menu_button.dart';
 import 'package:cupertino_native_better/components/tab_bar.dart';
 import 'package:cupertino_native_better/style/sf_symbol.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:insync/in_sync_icons.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/services/project_service.dart';
 import 'package:insync/services/user_service.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
+import 'package:intelligence/intelligence.dart';
+import 'package:intelligence/model/representable.dart';
 
 //GENERATED
 // used as fallback if liquidglassbar is not supported (if not ios 27+)
 // update: now automatically adjusts between tab bars according to the OS and version
 class AppNavBar extends StatefulWidget {
+
   int selectedIndex;
   Function(int index) onTabChange;
   final VoidCallback? onCreateProject;
@@ -33,6 +34,8 @@ class AppNavBar extends StatefulWidget {
 }
 
 class _AppNavBarState extends State<AppNavBar> {
+
+  final _intelligencePlugin = Intelligence();
 
   late final List<CNPopupMenuItem> projectEntries = [];
   late List<Project> projects = [];
@@ -79,7 +82,9 @@ class _AppNavBarState extends State<AppNavBar> {
       //   });
       // });
 
-      projectService.getProjectsForUser(user).then((projects) {
+      projectService.getProjectsForUser(user).then((projects) async {
+
+        await _intelligencePlugin.populate(projects.map((project) => Representable(representation: project.name, id: project.projId)).toList());
 
         this.projects = projects;
         projectEntries.clear();
