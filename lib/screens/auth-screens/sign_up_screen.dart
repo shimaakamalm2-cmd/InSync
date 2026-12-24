@@ -61,7 +61,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-  // TODO: Create the account with an org code
   Future<void> _signUp() async {
     if (_isLoading) return;
     //if it succeeds and valid then move to login

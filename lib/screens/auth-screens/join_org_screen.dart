@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:insync/model/org/invitation_code.dart';
 import 'package:insync/theme/colors.dart';
 import 'package:insync/screens/auth-screens/create_org_screen.dart';
 import 'package:insync/screens/auth-screens/sign_up_screen.dart';
@@ -32,10 +33,18 @@ class _JoinOrgScreenState extends State<JoinOrgScreen> {
         print("Cleaned Code: $cleanedCode");
       }
 
-      _code.value = _code.value.copyWith(
-        text: cleanedCode.length < 28 ? cleanedCode : cleanedCode.substring(0, 28),
-        selection: _code.selection
-      );
+      if (cleanedCode.length > InvitationCode.length) {
+        cleanedCode = cleanedCode.substring(0, InvitationCode.length);
+      }
+
+      // Only touch the field when something was stripped, the old selection
+      // could point past the end of the shorter text
+      if (cleanedCode != _code.text) {
+        _code.value = TextEditingValue(
+          text: cleanedCode,
+          selection: .collapsed(offset: cleanedCode.length),
+        );
+      }
 
       setState(() {});
     });
@@ -48,8 +57,8 @@ class _JoinOrgScreenState extends State<JoinOrgScreen> {
   }
 
   void _next() {
-    if (_code.text.length != 28) {
-      ScaffoldMessenger.of(context).showSnackBar(GlassSnackBar(text: "Code must be 28 characters long", color: InSyncColors.red,));
+    if (_code.text.length != InvitationCode.length) {
+      ScaffoldMessenger.of(context).showSnackBar(GlassSnackBar(text: "Code must be ${InvitationCode.length} characters long", color: InSyncColors.red,));
     } else {
       Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => SignUpScreen(organizationCode: _code.text.trim()),
@@ -77,10 +86,10 @@ class _JoinOrgScreenState extends State<JoinOrgScreen> {
               textInputAction: TextInputAction.next,
               onSubmit: (_) => _next(),
               validator: (value) {
-                if (value != null && value.trim().length < 28) {
-                  return "Must be 28 characters long";
-                } else if (value != null && value.trim().length > 28) {
-                  return "Must be exactly 28 characters long";
+                if (value != null && value.trim().length < InvitationCode.length) {
+                  return "Must be ${InvitationCode.length} characters long";
+                } else if (value != null && value.trim().length > InvitationCode.length) {
+                  return "Must be exactly ${InvitationCode.length} characters long";
                 }
                 return null;
               },
@@ -90,7 +99,7 @@ class _JoinOrgScreenState extends State<JoinOrgScreen> {
         Column(
           spacing: 15,
           children: [
-            ActionButton(label: 'Next', onPressed: _next, disabled: _code.text.trim().length != 28,),
+            ActionButton(label: 'Next', onPressed: _next, disabled: _code.text.trim().length != InvitationCode.length,),
             ActionButton(
               label: 'Create an org',
               style: ActionButtonStyle.secondary,

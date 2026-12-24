@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:insync/model/invite.dart';
+import 'package:insync/model/org/invitation_code.dart';
 import 'package:insync/model/user.dart';
 
 class InvitationCodeService {
@@ -62,7 +63,7 @@ class InvitationCodeService {
       'isUsed': false,
     });
 
-    return docRef.id;
+    return InvitationCode(orgId: admin.orgId, inviteId: docRef.id).toString();
   }
 
   Future<List<Invite>> getInvites() async {
