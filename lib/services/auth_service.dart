@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:insync/model/invite.dart';
 import 'package:insync/model/org/invitation_code.dart';
+import 'package:insync/model/user.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance; //instance to use auth for its functions
@@ -17,47 +19,62 @@ class AuthService {
     //role , orgId , depId is retrieved from code
   ) async //means wait for creds from form
   {
-    //------getting the code , then using it to get the depid and orgid---
-    final result = await _db.collectionGroup('inviteCodes').where(FieldPath.documentId, isEqualTo: code).limit(1).get();
-      if (result.docs.isEmpty) {
-        throw Exception('Invalid invitation code');
-        }
-        final inviteDoc = result.docs.first;
-        //converting the doc into model using the fromMap
-        final invitationCode = InvitationCode.fromMap(inviteDoc.data(),inviteDoc.id,);
-        final depId = invitationCode.depId;
-        final role = invitationCode.role;
-        final orgId=inviteDoc.reference.parent.parent!.id;
+    final invitationCode = InvitationCode.parse(code);
+
+    //---creating the user by auth---
+    //this comes before reading the invite because the database can only be
+    //read by signed in users
+    final credentials = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+
+    //user object here is the authinticated user by firebase auth , not our user class
+    final user = credentials.user;
+    if (user == null) throw Exception('User creation failed');
 
     try {
-      //---creating the user by auth---
+      final inviteRef = _db
+          .collection('organizations')
+          .doc(invitationCode.orgId)
+          .collection('inviteCodes')
+          .doc(invitationCode.inviteId);
 
-      //user credential is the returned result from createUserWithEmailAndPassword() , contains all info of the auth user
-      UserCredential credentials = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      //the transaction stops two people from joining with the same code
+      await _db.runTransaction((transaction) async {
+        final inviteDoc = await transaction.get(inviteRef);
+        if (!inviteDoc.exists) {
+          throw const InvitationCodeException('Invalid invitation code');
+        }
 
-      //user object here is the authinticated user by firebase auth , not our user class
-      User? user = credentials.user;
+        final invite = Invite.fromMap(inviteDoc.data()!, inviteDoc.id);
+        invite.ensureUsable(DateTime.now());
 
-      //----saving to db----
-      if (user != null) {
-        String uid = user.uid;//made by auth
-        await _db.collection('users').doc(uid).set({
-          'email': user.email,
-          'name': name,
-          'depId':depId,
-          'orgId' : orgId,
-          'role':role.name,
+        //----saving to db----
+        final newUser = UserModel(
+          id: user.uid,
+          name: name,
+          email: email,
+          role: invite.role.userRole,
+          orgId: invitationCode.orgId,
+          depId: invite.depId,
+        );
+        //inviteId lets the security rules check the role and organization
+        //against the invite
+        transaction.set(_db.collection('users').doc(user.uid), {
+          ...newUser.toMap(),
+          'inviteId': invitationCode.inviteId,
         });
-
-        await inviteDoc.reference.update({
-          'isUsed': true,
-        });
-
+        transaction.update(inviteRef, {'isUsed': true});
+      });
+    } catch (_) {
+      //joining failed , so remove the account to let the user retry with the
+      //same email and not stay signed in without an organization
+      try {
+        await user.delete();
+      } catch (_) {
+        await _auth.signOut();
       }
-    } on FirebaseAuthException catch (_) {
       rethrow;
     }
   }

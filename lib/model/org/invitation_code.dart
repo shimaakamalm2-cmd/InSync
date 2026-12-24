@@ -1,51 +1,62 @@
-import 'package:cloud_firestore/cloud_firestore.dart';//timestamp exists in firestore not dart so has to be imported
+import 'package:insync/model/invite.dart';
 import 'package:insync/model/user.dart';
 
+/// The code an admin shares with a new member.
+///
+/// It is the organization's document ID followed by the invite's document ID,
+/// so signing up can read organizations/{orgId}/inviteCodes/{inviteId} directly
+/// instead of searching every organization for the invite.
 class InvitationCode {
-  final String code;// document ID used as invitation code 
-  final String depId;
-  final UserRole role;
-  final String createdBy;
-  final DateTime createdAt;
-  final DateTime expiresAt;
-  final bool used;
+  // length of the auto generated firestore document IDs
+  static const _idLength = 20;
+  static const length = _idLength * 2;
 
-    InvitationCode({
-    required this.code,
-    required this.depId,
-    required this.role,
-    required this.createdBy,
-    required this.createdAt,
-    required this.expiresAt,
-    this.used = false,
-  });
+  final String orgId;
+  final String inviteId;
 
-//factory extracts the data in firestore (reads)
-  factory InvitationCode.fromMap(
-    Map<String, dynamic> map,
-    String code,
-  ) {
+  const InvitationCode({required this.orgId, required this.inviteId});
+
+  factory InvitationCode.parse(String code) {
+    if (!RegExp('^[A-Za-z0-9]{$length}\$').hasMatch(code)) {
+      throw const InvitationCodeException('Invalid invitation code');
+    }
     return InvitationCode(
-      code: code,
-      depId: map['depId'],
-      role: UserRole.values.byName(map['role']),
-      createdBy: map['createdBy'],
-      createdAt: (map['createdAt'] as Timestamp).toDate(),
-      expiresAt: (map['expiresAt'] as Timestamp).toDate(),
-      used: map['used'] ?? false,
+      orgId: code.substring(0, _idLength),
+      inviteId: code.substring(_idLength),
     );
   }
 
-// to map basically stores the data to the collection in firestore (writes)
-//org id and the code are not stored since they already exist
-  Map<String, dynamic> toMap() {
-    return {
-      'depId': depId,
-      'role': role.name,
-      'createdBy': createdBy,
-      'createdAt': Timestamp.fromDate(createdAt),
-      'expiresAt': Timestamp.fromDate(expiresAt),
-      'used': used,
-    };
+  @override
+  String toString() => '$orgId$inviteId';
+}
+
+/// Why an invitation code can't be used, worded to be shown to the user.
+class InvitationCodeException implements Exception {
+  final String message;
+
+  const InvitationCodeException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+extension InviteRedemption on Invite {
+  /// Throws an [InvitationCodeException] if the invite can't be used anymore.
+  void ensureUsable(DateTime now) {
+    if (isUsed) {
+      throw const InvitationCodeException(
+          'This invitation code has already been used');
+    }
+    if (!now.isBefore(expiryDate)) {
+      throw const InvitationCodeException('This invitation code has expired');
+    }
   }
+}
+
+extension InviteUserRole on InviteRole {
+  /// The role given to the user who joins with the invite.
+  UserRole get userRole => switch (this) {
+        InviteRole.employee => UserRole.employee,
+        InviteRole.head => UserRole.depHead,
+      };
 }
