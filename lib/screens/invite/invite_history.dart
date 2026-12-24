@@ -1,17 +1,17 @@
 import 'package:cupertino_native_better/components/alert.dart';
 import 'package:cupertino_native_better/cupertino_native.dart' hide LiquidGlassContainer;
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:inspire_blur/inspire_blur.dart';
 import 'package:insync/model/invite.dart';
 import 'package:insync/screens/fallbacks/empty_fallback.dart';
 import 'package:insync/services/invitation_code_service.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
-import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/button.dart';
+import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
 import 'package:intl/intl.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
-import 'package:flutter/material.dart';
 
 import '../../theme/colors.dart';
 import '../../widgets/common/checkbox.dart';
@@ -28,16 +28,15 @@ class InviteHistory extends StatefulWidget {
 class _InviteHistoryState extends State<InviteHistory> {
 
   final service = InvitationCodeService();
-  late Future<List<Invite>> invites;
+  late Future<Map<Invite, String>> invites = service.getInvites();
 
   Map<Invite, bool> selections = {};
 
   @override
   void initState() {
-    invites = service.getInvites();
     invites.then((onValue) {
-      onValue.forEach(((action) {
-        selections[action] = false;
+      onValue.forEach(((invite, string) {
+        selections[invite] = false;
         setState(() {});
       }));
     });

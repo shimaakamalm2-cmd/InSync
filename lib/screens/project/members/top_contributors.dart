@@ -1,4 +1,3 @@
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/project/members/member_preview.dart';

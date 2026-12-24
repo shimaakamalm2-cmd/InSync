@@ -1,24 +1,23 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/components/date_picker.dart';
 import 'package:cupertino_native_better/components/pop_up_button.dart';
 import 'package:cupertino_native_better/cupertino_native.dart'
     hide LiquidGlassContainer;
 import 'package:flutter/material.dart';
 import 'package:insync/model/ticket.dart';
+import 'package:insync/model/user.dart';
 import 'package:insync/screens/project/members/add_member.dart';
+import 'package:insync/screens/project/members/member_preview.dart'
+    show profileImageProvider;
 import 'package:insync/theme/colors.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/insync_list.dart';
-import 'package:insync/widgets/common/text_field.dart';
-import 'package:native_liquid_glass/native_liquid_glass.dart';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:insync/model/user.dart';
-import 'package:insync/screens/project/members/member_preview.dart'
-    show profileImageProvider;
 import 'package:insync/widgets/common/modal.dart' show showAdaptiveModalSheet;
+import 'package:insync/widgets/common/text_field.dart';
 import 'package:insync/widgets/profile_stack.dart';
+import 'package:native_liquid_glass/native_liquid_glass.dart';
 
 class EditTicketSheet extends StatefulWidget {
   const EditTicketSheet({

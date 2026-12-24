@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:insync/model/org/org.dart';
 import 'package:insync/model/user.dart';
+import 'package:insync/services/auth_service.dart';
 
 
 class OrgService {
@@ -18,18 +18,9 @@ class OrgService {
     //a doc ref is an object that points to a specific document in Firestore
     final orgRef = _db.collection('organizations').doc(); // auto ID of org
     //creating a new user first
-    final credential = await FirebaseAuth.instance
-      .createUserWithEmailAndPassword(
-    email: email,
-    password: password,
-  );
-
-  // get the newly created user
-  final userAuth = credential.user;
-
-  if (userAuth == null) {
-    throw Exception('User creation failed');
-  }
+    final authService = AuthService();
+    final account = await authService.openAccount(email, password);
+    final userAuth = account.user;
   final userRef = FirebaseFirestore.instance.collection('users').doc(userAuth.uid);
 
     final org = Org(
@@ -52,7 +43,12 @@ class OrgService {
     final batch = _db.batch();
     batch.set(orgRef, org.toMap());
     batch.set(userRef, user.toMap());
-    await batch.commit();
+    try {
+      await batch.commit();
+    } catch (_) {
+      await authService.closeAccount(account);
+      rethrow;
+    }
   }
   Future<Org?> getOrgById(String orgId)async{
     final docSnapshot = await _db.collection("organizations").doc(orgId).get();

@@ -22,6 +22,12 @@
                   "display-p3:0.94141,0.60449,0.24609,1.00000"
                 ]
               }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "extended-gray:1.00000,0.47000"
+              }
             }
           ],
           "image-name" : "4 – Layer.png",
@@ -29,28 +35,6 @@
         }
       ],
       "lighting" : "individual",
-      "refractivity" : {
-        "depth" : 0,
-        "enabled" : true,
-        "strength" : 1
-      },
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
-      },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.3
-      }
-    },
-    {
-      "blur-material" : 0.5,
-      "layers" : [
-
-      ],
-      "lighting" : "individual",
-      "name" : "Group",
       "refractivity" : {
         "depth" : 0,
         "enabled" : true,
@@ -77,6 +61,12 @@
                   "display-p3:0.93262,0.70605,0.43701,1.00000",
                   "display-p3:0.94141,0.60449,0.24609,1.00000"
                 ]
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "extended-gray:1.00000,0.47000"
               }
             }
           ],

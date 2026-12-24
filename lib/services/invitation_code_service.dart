@@ -9,7 +9,7 @@ class InvitationCodeService {
   final _userId = FirebaseAuth.instance.currentUser?.uid;
 
   Future<String> generateCode(String expiryDate, // will make it timestamp
-      String depName, // from the name i'll get the id
+    String depId,
       InviteRole role, // assignee role (employee or head)
       ) async {
 
@@ -26,22 +26,6 @@ class InvitationCodeService {
     final adminDoc = adminResult;
     final admin = UserModel.fromMap(adminDoc.data()!, adminDoc.id);
 
-
-    // get the department by the name to get the id
-    final depResult = await _db
-        .collection('organizations')
-        .doc(admin.orgId)
-        .collection('departments')
-        .where('name', isEqualTo: depName)
-        .get();
-
-
-    if (depResult.docs.isEmpty) {
-      throw Exception("Department not found");
-    }
-
-    final depDoc = depResult.docs;
-    final depId = depDoc.first.id;
 
     // reference the organization subcollection
     final subcollectionRef = _db
@@ -66,7 +50,8 @@ class InvitationCodeService {
     return InvitationCode(orgId: admin.orgId, inviteId: docRef.id).toString();
   }
 
-  Future<List<Invite>> getInvites() async {
+  //the invites of the organization with the code that is shared for each one
+  Future<Map<Invite, String>> getInvites() async {
 
     final adminResult = await _db
         .collection('users')
@@ -87,13 +72,13 @@ class InvitationCodeService {
         .collection('inviteCodes')
         .get();
 
-    List<Invite> invites = [];
-
-     for (var action in depResult.docs) {
-       invites.add(Invite.fromMap(action.data(), action.id));
-     }
-
-     return invites;
+    return {
+      for (final doc in depResult.docs)
+        Invite.fromMap(doc.data(), doc.id): InvitationCode(
+          orgId: admin.orgId,
+          inviteId: doc.id,
+        ).toString(),
+    };
   }
 
   Future<void> deleteInvites(List<Invite> invites) async {

@@ -4,6 +4,16 @@ import 'package:insync/model/invite.dart';
 import 'package:insync/model/org/invitation_code.dart';
 import 'package:insync/model/user.dart';
 
+/// Why an account can't be used, worded to be shown to the user.
+class AccountException implements Exception {
+  final String message;
+
+  const AccountException(this.message);
+
+  @override
+  String toString() => message;
+}
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance; //instance to use auth for its functions
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -22,16 +32,11 @@ class AuthService {
     final invitationCode = InvitationCode.parse(code);
 
     //---creating the user by auth---
-    //this comes before reading the invite because the database can only be
-    //read by signed in users
-    final credentials = await _auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-
+    //this comes before joining because the database can only be written by
+    //signed in users
+    final account = await openAccount(email, password);
     //user object here is the authinticated user by firebase auth , not our user class
-    final user = credentials.user;
-    if (user == null) throw Exception('User creation failed');
+    final user = account.user;
 
     try {
       final inviteRef = _db
@@ -68,13 +73,88 @@ class AuthService {
         transaction.update(inviteRef, {'isUsed': true});
       });
     } catch (_) {
-      //joining failed , so remove the account to let the user retry with the
-      //same email and not stay signed in without an organization
-      try {
-        await user.delete();
-      } catch (_) {
-        await _auth.signOut();
+      await closeAccount(account);
+      rethrow;
+    }
+  }
+
+  //checks a code before the sign up form is filled in
+  //returns false when the database does not let signed out users read invites ,
+  //the code is then only checked while signing up
+  Future<bool> checkCode(String code) async {
+    final invitationCode = InvitationCode.parse(code);
+    try {
+      final doc = await _db
+          .collection('organizations')
+          .doc(invitationCode.orgId)
+          .collection('inviteCodes')
+          .doc(invitationCode.inviteId)
+          .get(const GetOptions(source: Source.server));
+      if (!doc.exists) {
+        throw const InvitationCodeException('Invalid invitation code');
       }
+      Invite.fromMap(doc.data()!, doc.id).ensureUsable(DateTime.now());
+      return true;
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') return false;
+      rethrow;
+    }
+  }
+
+  //creates an account , or opens one that never got into an organization
+  //(its sign up stopped halfway) if the password is right
+  Future<({User user, bool isNew})> openAccount(
+    String email,
+    String password,
+  ) async {
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return (user: credential.user!, isNew: true);
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'email-already-in-use') rethrow;
+      final User user;
+      try {
+        user = (await _auth.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        )).user!;
+      } on FirebaseAuthException catch (_) {
+        throw e; // the email is taken , whatever the password was
+      }
+      if (await _hasProfile(user.uid)) {
+        await _auth.signOut();
+        throw const AccountException(
+          'This email is already in an organization. Log in instead, or use another email.',
+        );
+      }
+      return (user: user, isNew: false);
+    }
+  }
+
+  //after a failed sign up : the new account is removed so the user can retry
+  //with the same email , and nobody stays signed in without an organization
+  Future<void> closeAccount(({User user, bool isNew}) account) async {
+    if (account.isNew) {
+      try {
+        await account.user.delete();
+        return;
+      } catch (_) {}
+    }
+    await _auth.signOut();
+  }
+
+  Future<bool> _hasProfile(String uid) async {
+    try {
+      final doc = await _db
+          .collection('users')
+          .doc(uid)
+          .get(const GetOptions(source: Source.server));
+      return doc.exists;
+    } catch (_) {
+      await _auth.signOut();
       rethrow;
     }
   }
@@ -87,7 +167,14 @@ class AuthService {
         password: password,
       );
 
-      return credential.user;
+      final user = credential.user;
+      if (user != null && !await _hasProfile(user.uid)) {
+        await _auth.signOut();
+        throw const AccountException(
+          'This account is not in an organization yet. Sign up with this email and password to join or create one.',
+        );
+      }
+      return user;
 
       //print(user?.uid);
     } on FirebaseAuthException catch (_) {

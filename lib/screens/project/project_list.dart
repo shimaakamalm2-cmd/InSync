@@ -6,8 +6,8 @@ import 'package:insync/model/user.dart';
 import 'package:insync/screens/fallbacks/empty_fallback.dart';
 import 'package:insync/screens/project/project_itemBuilder.dart';
 import 'package:insync/services/project_service.dart';
-import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/app_bar.dart';
+import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
 
 class MyProjectsScreen extends StatefulWidget {

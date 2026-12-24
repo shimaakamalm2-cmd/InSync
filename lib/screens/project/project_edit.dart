@@ -1,23 +1,22 @@
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/cupertino_native.dart'
     hide LiquidGlassContainer;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:insync/model/project.dart';
-import 'package:insync/services/user_service.dart';
-import 'package:insync/theme/colors.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/screens/project/image_editor.dart';
 import 'package:insync/services/project_service.dart';
+import 'package:insync/services/user_service.dart';
+import 'package:insync/theme/colors.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
 import 'package:insync/widgets/common/text_field.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 class ProjectEditSheet extends StatefulWidget {

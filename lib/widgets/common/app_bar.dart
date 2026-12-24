@@ -1,13 +1,12 @@
 import 'package:cupertino_native_better/cupertino_native.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/settings_page.dart';
 import 'package:insync/screens/ticket/my_ticket_screen.dart';
 import 'package:insync/screens/ticket/ticket_detail.dart';
-import 'package:insync/services/ticket_service.dart';
 import 'package:insync/services/user_service.dart';
 import 'package:insync/widgets/common/modal.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
@@ -150,8 +149,8 @@ class InSyncAppBarState extends State<InSyncAppBar> {
                     child: ClipOval(
                       child: Image.network(
                         asyncSnapshot.data!.profileImageUrl!,
-                        width: 40,
-                        height: 40,
+                        width: 35,
+                        height: 35,
                         fit: .fill,
                       ),
                     ),

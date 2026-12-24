@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:insync/theme/colors.dart';
 import 'package:insync/model/user.dart';
+import 'package:insync/theme/colors.dart';
 import 'package:insync/widgets/common/checkbox.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/placeholder_icon.dart';

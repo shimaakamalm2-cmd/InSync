@@ -9,6 +9,7 @@ import 'package:insync/model/user.dart';
 import 'package:insync/screens/fallbacks/empty_fallback.dart';
 import 'package:insync/screens/project/project_creation.dart';
 import 'package:insync/screens/ticket/edit_ticket.dart';
+import 'package:insync/services/meeting_analysis_service.dart';
 import 'package:insync/services/ticket_service.dart';
 import 'package:insync/services/user_service.dart';
 import 'package:insync/theme/colors.dart';
@@ -37,6 +38,7 @@ class _TicketCreationSheetState extends State<TicketCreationSheet> {
   final List<Ticket> _tickets = [];
   UserModel? user; // null until the signed in user is loaded
   bool _isSaving = false;
+  bool _isGenerating = false;
   GlobalKey cancelKey = GlobalKey();
 
   @override
@@ -66,6 +68,66 @@ class _TicketCreationSheetState extends State<TicketCreationSheet> {
     ScaffoldMessenger.of(context).showSnackBar(
       GlassSnackBar(text: text, color: InSyncColors.red),
     );
+  }
+
+  //asks the ai for tickets and adds them to the list , nothing is saved until
+  //the user checks them and confirms the sheet
+  Future<void> _generate() async {
+    final user = this.user;
+    final text = generateFieldController.text.trim();
+    if (_isGenerating || user == null || text.isEmpty) return;
+
+    setState(() => _isGenerating = true);
+    try {
+      final review = await MeetingAnalysisService().analyze(
+        user.orgId,
+        widget.project.projId,
+        text,
+      );
+      final assignees = {
+        for (final user in await userService.getUsersByIds(
+          {for (final ticket in review.tickets) ?ticket.assigneeId}.toList(),
+        ))
+          user.id: user,
+      };
+      if (!mounted) return;
+      if (review.tickets.isEmpty) {
+        _showError(
+          "No tickets were found in this text. Try adding more detail.",
+        );
+        return;
+      }
+      final now = DateTime.now();
+      setState(() {
+        _tickets.addAll([
+          for (final ticket in review.tickets)
+            Ticket(
+              null,
+              widget.project,
+              ticket.priority,
+              ticket.title,
+              ticket.description,
+              ticket.dueDate ?? .now().add(Duration(days: 1)),
+              now,
+              now,
+              user,
+              [?assignees[ticket.assigneeId]],
+              true,
+            ),
+        ]);
+      });
+      generateFieldController
+          .clear(); // so a second tap does not add them again
+    } on StateError catch (e) {
+      if (mounted) _showError(e.message); // worded for the user by the service
+    } catch (e) {
+      debugPrint('Generate tickets failed: $e');
+      if (mounted) {
+        _showError(e.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _isGenerating = false);
+    }
   }
 
   //saves every ticket in the list to the project , then closes the sheet
@@ -308,8 +370,13 @@ class _TicketCreationSheetState extends State<TicketCreationSheet> {
           bottomNavigationBar: Padding(
             padding: .symmetric(horizontal: 15),
             child: SafeArea(
-              child: ActionButton(label: "Generate", onPressed: generateFieldController.text.isEmpty ? null : () {
-                // Generation logic
+              child: ActionButton(
+                label: "Generate",
+                disabled: _isGenerating,
+                onPressed: generateFieldController.text.isEmpty
+                    ? null
+                    : () {
+                        _generate();
               }),
             ),
           ),

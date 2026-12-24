@@ -4,10 +4,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:inspire_blur/inspire_blur.dart';
-import 'package:insync/screens/auth-screens/onboarding_screen.dart';
-import 'package:insync/theme/colors.dart';
 import 'package:insync/firebase_options.dart';
+import 'package:insync/screens/auth-screens/onboarding_screen.dart';
 import 'package:insync/screens/start_page.dart';
+import 'package:insync/theme/colors.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -5,7 +5,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/user.dart';
-import 'package:insync/screens/fallbacks/empty_fallback.dart';
 import 'package:insync/screens/project/members/add_member.dart';
 import 'package:insync/screens/project/members/all_members.dart';
 import 'package:insync/screens/project/members/member_preview.dart';

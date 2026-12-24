@@ -3,18 +3,18 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cupertino_native_better/cupertino_native.dart'
     hide LiquidGlassContainer;
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:insync/screens/project/members/add_member.dart'
-    show AddMemberSheet;
-import 'package:insync/theme/colors.dart';
 import 'package:insync/model/user.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
 import 'package:insync/screens/project/image_editor.dart';
+import 'package:insync/screens/project/members/add_member.dart'
+    show AddMemberSheet;
 import 'package:insync/screens/project/members/member_preview.dart'
     show profileImageProvider;
 import 'package:insync/services/project_service.dart';
+import 'package:insync/theme/colors.dart';
 import 'package:insync/widgets/common/GlassSnackBar.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
 import 'package:insync/widgets/common/modal.dart' show showAdaptiveModalSheet;

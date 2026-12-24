@@ -7,9 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/services/project_service.dart';
 import 'package:insync/services/user_service.dart';
-import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:intelligence/intelligence.dart';
 import 'package:intelligence/model/representable.dart';
+import 'package:native_liquid_glass/native_liquid_glass.dart';
 
 //GENERATED
 // used as fallback if liquidglassbar is not supported (if not ios 27+)

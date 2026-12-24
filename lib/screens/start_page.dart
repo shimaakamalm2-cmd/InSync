@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:insync/screens/home_screen.dart';
 import 'package:insync/screens/invite/invite_sheet.dart';
-import 'package:insync/screens/ticket/my_ticket_screen.dart';
 import 'package:insync/screens/project/project_creation.dart';
+import 'package:insync/screens/project/project_list.dart';
+import 'package:insync/screens/ticket/my_ticket_screen.dart';
 import 'package:insync/screens/ticket/ticket_creation.dart';
 import 'package:insync/widgets/common/bottom_nav_bar.dart';
-import 'package:insync/screens/project/project_list.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:quick_actions/quick_actions.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -2,24 +2,21 @@
 import 'package:cupertino_native_better/components/action_sheet.dart';
 import 'package:cupertino_native_better/components/alert.dart';
 import 'package:cupertino_native_better/components/pop_up_button.dart';
-import 'package:cupertino_native_better/components/popup_menu_button.dart';
-import 'package:cupertino_native_better/utils/native_context_menu.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:insync/main.dart';
-import 'package:insync/model/user.dart';
-import 'package:insync/screens/profile_edit.dart';
-import 'package:insync/widgets/common/modal.dart';
-import 'package:insync/widgets/common/placeholder_icon.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:insync/Theme/colors.dart';
+import 'package:insync/main.dart';
+import 'package:insync/model/user.dart';
 import 'package:insync/screens/auth-screens/onboarding_screen.dart';
 import 'package:insync/screens/fallbacks/empty_fallback.dart';
+import 'package:insync/screens/profile_edit.dart';
 import 'package:insync/screens/project/project_creation.dart';
 import 'package:insync/services/user_service.dart';
 import 'package:insync/widgets/common/insync_list.dart';
 import 'package:insync/widgets/common/insync_logo_spinner.dart';
+import 'package:insync/widgets/common/modal.dart';
+import 'package:insync/widgets/common/placeholder_icon.dart';
 import 'package:native_liquid_glass/native_liquid_glass.dart'
     show LiquidGlassContainer;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -357,8 +354,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         width: 30,
                         fit: .contain,
                       ),
-                      onTap: () {
-                        CNAlert.show(
+                      onTap: () async {
+                        final result = await CNAlert.show(
                           title: "InSync",
                           message:
                               "Your ultimate ticket manager for your company.\n\nVersion ${0.1}",
@@ -370,21 +367,20 @@ class _SettingsPageState extends State<SettingsPage> {
                               value: 'license',
                             ),
                           ],
-                        ).then((result) {
-                          if (result.toString() == 'license' &&
-                              context.mounted) {
-                            showLicensePage(
-                              context: context,
-                              applicationName: "InSync",
-                              applicationVersion: '0.1',
-                              applicationIcon: Image.asset(
-                                'assets/images/logo.png',
-                                width: 80,
-                                fit: .contain,
-                              ),
-                            );
-                          }
-                        });
+                        );
+                        if (result?.value.toString() == 'license' &&
+                            context.mounted) {
+                          showLicensePage(
+                            context: context,
+                            applicationName: "InSync",
+                            applicationVersion: '0.1',
+                            applicationIcon: Image.asset(
+                              'assets/images/logo.png',
+                              width: 80,
+                              fit: .contain,
+                            ),
+                          );
+                        }
                       },
                     ),
                   ],

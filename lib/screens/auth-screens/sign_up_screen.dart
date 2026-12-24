@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:insync/model/org/invitation_code.dart';
 import 'package:insync/screens/auth-screens/auth_navigation.dart';
 import 'package:insync/services/auth_service.dart';
 import 'package:insync/services/org_services.dart';
@@ -98,7 +99,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
         //else go ahead and enter the app
         enterApp(context);
       } catch (e) {
+        debugPrint('Sign up failed: $e');
         if (!mounted) return;
+
+        if (e is InvitationCodeException) {
+          //back to the code screen , it shows what is wrong with the code
+          Navigator.of(context).pop(e.message);
+          return;
+        }
 
         ScaffoldMessenger.of(context)
             .showSnackBar(

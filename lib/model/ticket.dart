@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:insync/model/project.dart';
 import 'package:insync/model/user.dart';
+import 'package:material_ui/material_ui.dart';
 
 //create services and hook it with users - projects - everything
 class Ticket {
